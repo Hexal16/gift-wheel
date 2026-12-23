@@ -21,17 +21,13 @@ export function newPlayer(name: string, color: PlayerColor, giftCount = 5): Play
   return { id: newId(), name, color, waiting: newGifts(giftCount) };
 }
 
-export function newGame(): Game {
-  const mamma = newPlayer('Mamma', 'red', 4);
-  mamma.waiting.push(...newGifts(3, 'medium'), newGift('big'));
+/** The first player starts with the example from the family: 8 gifts, 3 medium and 1 big. */
+export function newGame(names: string[]): Game {
+  const players = names.map((name, i) => newPlayer(name, COLOR_ORDER[i], i === 0 ? 4 : 5));
+  players[0].waiting.push(...newGifts(3, 'medium'), newGift('big'));
   return {
     version: 1,
-    players: [
-      mamma,
-      newPlayer('Gerda', 'gold'),
-      newPlayer('Brother', 'ice'),
-      newPlayer('Player 4', 'green'),
-    ],
+    players,
     opened: [],
     turn: null,
     wheelTurns: 0.875,

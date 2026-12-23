@@ -19,6 +19,7 @@ npm run dev
 | `src/storage` | Saves the game in the browser before each change is shown. |
 | `src/scene` | The 3D scene, built with Three.js. |
 | `src/audio` | Sounds made with Web Audio, with no sound files. |
+| `src/i18n` | English and Latvian text. |
 | `src/ui` | Buttons and forms, built with React. |
 
 ## How the wheel is fair

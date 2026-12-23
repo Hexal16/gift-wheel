@@ -1,3 +1,5 @@
+import { useText } from '../i18n/language';
+
 interface Props {
   label: string;
   value: number;
@@ -6,11 +8,12 @@ interface Props {
 }
 
 export function Stepper({ label, value, max = Infinity, onChange }: Props) {
+  const text = useText();
   return (
     <div className="stepper" role="group" aria-label={label}>
       <span>{label}</span>
       <button
-        aria-label={`Fewer: ${label}`}
+        aria-label={text.fewer(label)}
         disabled={value <= 0}
         onClick={() => onChange(value - 1)}
       >
@@ -18,7 +21,7 @@ export function Stepper({ label, value, max = Infinity, onChange }: Props) {
       </button>
       <output>{value}</output>
       <button
-        aria-label={`More: ${label}`}
+        aria-label={text.more(label)}
         disabled={value >= max}
         onClick={() => onChange(value + 1)}
       >

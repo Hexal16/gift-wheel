@@ -4,15 +4,29 @@ import { currentTurn } from '../domain/game';
 import { wheelSlices } from '../domain/odds';
 import type { Game } from '../domain/types';
 import { Stage } from '../scene/Stage';
+import { useText } from '../i18n/language';
+import type { FaceSlice } from '../scene/wheelFace';
 import type { Phase } from './useTurnPhase';
+
+const FINALE_TURNS = 0.5;
+
+const finaleSlice = (name: string): FaceSlice => ({
+  playerId: 'finale',
+  name,
+  color: 'snow',
+  start: 0,
+  share: 1,
+});
 
 interface Props {
   game: Game;
   phase: Phase;
+  finished: boolean;
 }
 
 /** Keeps the 3D stage in step with the game. */
-export function SceneCanvas({ game, phase }: Props) {
+export function SceneCanvas({ game, phase, finished }: Props) {
+  const { merryChristmas } = useText();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [stage, setStage] = useState<Stage | null>(null);
   const turn = useMemo(() => currentTurn(game), [game]);
@@ -31,8 +45,9 @@ export function SceneCanvas({ game, phase }: Props) {
       const { name, color } = game.players.find((player) => player.id === slice.playerId)!;
       return { ...slice, name, color };
     });
-    stage.showPlayers(game.players, slices);
-  }, [stage, game.players, game.opened, game.balance]);
+    stage.showPlayers(game.players, finished ? [finaleSlice(merryChristmas)] : slices);
+    stage.celebrate(finished);
+  }, [stage, finished, merryChristmas, game.players, game.opened, game.balance]);
 
   useLayoutEffect(() => {
     if (!stage) return;
@@ -48,8 +63,8 @@ export function SceneCanvas({ game, phase }: Props) {
 
   useEffect(() => {
     if (turn) stage?.playTurn(turn);
-    else stage?.restAt(game.wheelTurns);
-  }, [stage, turn, game.wheelTurns]);
+    else stage?.restAt(finished ? FINALE_TURNS : game.wheelTurns);
+  }, [stage, finished, turn, game.wheelTurns]);
 
   useEffect(() => {
     if (!stage) return;

@@ -3,6 +3,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { turnsAt } from '../domain/spin';
 import type { Player, Turn } from '../domain/types';
 import { Backdrop } from './Backdrop';
+import { Confetti } from './Confetti';
 import { GiftPile } from './GiftPile';
 import { Presentation } from './Presentation';
 import { Wheel, WHEEL_OUTER_RADIUS } from './Wheel';
@@ -11,6 +12,8 @@ import type { FaceSlice } from './wheelFace';
 const CAMERA_DISTANCE = 10;
 const PRESENTATION_Z = 4;
 const PILE_Z = 0.8;
+const SLOW_FRAME_SECONDS = 1 / 40;
+const FRAMES_PER_CHECK = 90;
 
 /** Screen areas, in CSS pixels, that the page keeps free for the 3D objects. */
 export interface StageLayout {
@@ -28,6 +31,10 @@ export class Stage {
   private camera = new THREE.PerspectiveCamera(28, 1, 0.1, 40);
   private backdrop = new Backdrop();
   private piles = new Map<string, GiftPile>();
+  private confetti = new Confetti();
+  private celebrating = false;
+  private pixelRatio = Math.min(devicePixelRatio, 2);
+  private frames = { count: 0, seconds: 0 };
   private turn: Turn | null = null;
   private restingTurns = 0;
   private lastFrame = performance.now();
@@ -45,7 +52,7 @@ export class Stage {
 
     const lamp = new THREE.DirectionalLight('#fff1dc', 2.1);
     lamp.position.set(-3, 5, 7);
-    this.scene.add(this.backdrop, this.wheel, this.presentation, lamp);
+    this.scene.add(this.backdrop, this.wheel, this.presentation, this.confetti, lamp);
     this.renderer.setAnimationLoop(() => this.draw());
   }
 
@@ -66,7 +73,7 @@ export class Stage {
 
   layout({ wheel, piles }: StageLayout) {
     const { clientWidth, clientHeight } = this.renderer.domElement;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(clientWidth, clientHeight, false);
     this.camera.aspect = clientWidth / clientHeight;
     this.camera.updateProjectionMatrix();
@@ -75,6 +82,7 @@ export class Stage {
     const scale = ((wheel.width / 2) * this.unitsPerPixel(0)) / WHEEL_OUTER_RADIUS;
     this.wheel.position.copy(centre);
     this.wheel.scale.setScalar(scale);
+    this.confetti.position.set(centre.x, centre.y, 1);
 
     const pileUnits = this.unitsPerPixel(PILE_Z);
     let groundPixels = clientHeight;
@@ -102,6 +110,11 @@ export class Stage {
     this.restingTurns = turns;
   }
 
+  /** Keeps confetti flying over the wheel until it is switched off. */
+  celebrate(on: boolean) {
+    this.celebrating = on;
+  }
+
   dispose() {
     this.renderer.setAnimationLoop(null);
     this.renderer.dispose();
@@ -112,6 +125,7 @@ export class Stage {
     const deltaSeconds = Math.min(0.1, (now - this.lastFrame) / 1000);
     const seconds = now / 1000;
     this.lastFrame = now;
+    this.adaptQuality(deltaSeconds);
 
     const turns = this.turn
       ? turnsAt(this.turn.fromTurns, this.turn.toTurns, Date.now() - this.turn.startedAt)
@@ -121,7 +135,22 @@ export class Stage {
     this.backdrop.update(deltaSeconds, seconds);
     this.presentation.update(seconds, deltaSeconds);
     this.piles.forEach((pile) => pile.update(deltaSeconds));
+    if (this.celebrating && !this.confetti.visible) this.confetti.burst();
+    this.confetti.update(deltaSeconds);
     this.renderer.render(this.scene, this.camera);
+  }
+
+  /** Draws fewer pixels on devices that cannot keep the wheel smooth. */
+  private adaptQuality(deltaSeconds: number) {
+    this.frames.count += 1;
+    this.frames.seconds += deltaSeconds;
+    if (this.frames.count < FRAMES_PER_CHECK) return;
+
+    const isSlow = this.frames.seconds / this.frames.count > SLOW_FRAME_SECONDS;
+    this.frames = { count: 0, seconds: 0 };
+    if (!isSlow || this.pixelRatio <= 1) return;
+    this.pixelRatio = Math.max(1, this.pixelRatio - 0.35);
+    this.renderer.setPixelRatio(this.pixelRatio);
   }
 
   private unitsPerPixel(z: number) {
