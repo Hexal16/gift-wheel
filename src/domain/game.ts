@@ -1,0 +1,136 @@
+import { effectiveSize, pickGift, withReveal, withSizeCount, withTotal } from './gifts';
+import { sliceAt, wheelSlices } from './odds';
+import { COLOR_ORDER, newPlayer } from './presets';
+import { landingTurns } from './spin';
+import type { Balance, Game, Gift, GiftSize, Player, PlayerColor, Reveal } from './types';
+
+export const MAX_PLAYERS = 8;
+
+export type Action =
+  | { type: 'spin'; wheelChance: number; giftChance: number; now: number }
+  | { type: 'unwrap' }
+  | { type: 'choose-gift'; giftId: string }
+  | { type: 'finish-turn'; now: number }
+  | { type: 'cancel-turn' }
+  | { type: 'put-back'; giftId: string }
+  | { type: 'add-player' }
+  | { type: 'remove-player'; playerId: string }
+  | { type: 'edit-player'; playerId: string; name?: string; color?: PlayerColor }
+  | { type: 'set-total'; playerId: string; total: number }
+  | { type: 'set-size-count'; playerId: string; size: GiftSize; count: number }
+  | { type: 'add-reveal'; playerId: string; reveal: Reveal; size: GiftSize }
+  | { type: 'remove-reveal'; playerId: string; giftId: string }
+  | { type: 'set-balance'; balance: Balance }
+  | { type: 'load'; game: Game };
+
+export function reduce(game: Game, action: Action): Game {
+  switch (action.type) {
+    case 'spin':
+      return spin(game, action);
+    case 'unwrap':
+      return game.turn ? { ...game, turn: { ...game.turn, unwrapped: true } } : game;
+    case 'choose-gift':
+      return game.turn ? { ...game, turn: { ...game.turn, giftId: action.giftId } } : game;
+    case 'finish-turn':
+      return finishTurn(game, action.now);
+    case 'cancel-turn':
+      return { ...game, turn: null };
+    case 'put-back':
+      return putBack(game, action.giftId);
+    case 'add-player':
+      return addPlayer(game);
+    case 'remove-player':
+      return {
+        ...game,
+        players: game.players.filter((player) => player.id !== action.playerId),
+        opened: game.opened.filter((entry) => entry.playerId !== action.playerId),
+      };
+    case 'edit-player':
+      return updatePlayer(game, action.playerId, (player) => ({
+        ...player,
+        name: action.name ?? player.name,
+        color: action.color ?? player.color,
+      }));
+    case 'set-total':
+      return updateGifts(game, action.playerId, (gifts) => withTotal(gifts, action.total));
+    case 'set-size-count':
+      return updateGifts(game, action.playerId, (gifts) =>
+        withSizeCount(gifts, action.size, action.count),
+      );
+    case 'add-reveal':
+      return updateGifts(game, action.playerId, (gifts) =>
+        withReveal(gifts, action.reveal, action.size),
+      );
+    case 'remove-reveal':
+      return updateGifts(game, action.playerId, (gifts) =>
+        gifts.map((gift) => (gift.id === action.giftId ? { ...gift, reveal: null } : gift)),
+      );
+    case 'set-balance':
+      return { ...game, balance: action.balance };
+    case 'load':
+      return action.game;
+  }
+}
+
+/** The player and gift of the current turn, or null when the wheel is free. */
+export function currentTurn(game: Game) {
+  const player = game.players.find((candidate) => candidate.id === game.turn?.playerId);
+  const gift = player?.waiting.find((candidate) => candidate.id === game.turn?.giftId);
+  return game.turn && player && gift ? { ...game.turn, player, gift } : null;
+}
+
+function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
+  const slices = wheelSlices(game);
+  if (currentTurn(game) || slices.length === 0) return game;
+
+  const slice = sliceAt(slices, action.wheelChance);
+  const player = game.players.find((candidate) => candidate.id === slice.playerId)!;
+  const toTurns = landingTurns(game.wheelTurns, action.wheelChance, slice);
+  return {
+    ...game,
+    wheelTurns: toTurns % 1,
+    turn: {
+      playerId: player.id,
+      giftId: pickGift(player, action.giftChance).id,
+      startedAt: action.now,
+      fromTurns: game.wheelTurns,
+      toTurns,
+      unwrapped: false,
+    },
+  };
+}
+
+function finishTurn(game: Game, now: number): Game {
+  const turn = currentTurn(game);
+  if (!turn) return { ...game, turn: null };
+
+  const { player, gift } = turn;
+  const entry = { gift, playerId: player.id, size: effectiveSize(player, gift), openedAt: now };
+  const afterOpening = updateGifts(game, player.id, (gifts) =>
+    gifts.filter((candidate) => candidate.id !== gift.id),
+  );
+  return { ...afterOpening, opened: [...game.opened, entry], turn: null };
+}
+
+function putBack(game: Game, giftId: string): Game {
+  const entry = game.opened.find((candidate) => candidate.gift.id === giftId);
+  if (!entry) return game;
+  const restored = updateGifts(game, entry.playerId, (gifts) => [...gifts, entry.gift]);
+  return { ...restored, opened: game.opened.filter((candidate) => candidate !== entry) };
+}
+
+function addPlayer(game: Game): Game {
+  if (game.players.length >= MAX_PLAYERS) return game;
+  const used = new Set(game.players.map((player) => player.color));
+  const color = COLOR_ORDER.find((candidate) => !used.has(candidate)) ?? COLOR_ORDER[0];
+  const player = newPlayer(`Player ${game.players.length + 1}`, color);
+  return { ...game, players: [...game.players, player] };
+}
+
+function updatePlayer(game: Game, id: string, update: (player: Player) => Player): Game {
+  return { ...game, players: game.players.map((p) => (p.id === id ? update(p) : p)) };
+}
+
+function updateGifts(game: Game, playerId: string, update: (gifts: Gift[]) => Gift[]): Game {
+  return updatePlayer(game, playerId, (player) => ({ ...player, waiting: update(player.waiting) }));
+}
