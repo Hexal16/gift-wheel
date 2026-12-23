@@ -84,8 +84,10 @@ export const en = {
   sameCount: 'Everyone opens the same number of gifts',
   finishTogether: 'Everyone finishes around the same time',
 
-  startOver: 'Start over',
-  startOverQuestion: 'Replace this game with a new one?',
+  reset: 'Back to the beginning',
+  resetQuestion: 'Close every gift and go back to the names and gifts you started with?',
+  newGame: 'New game with example names',
+  newGameQuestion: 'Replace your names and gifts with the examples?',
   bringBack: 'Bring back the previous game',
   bringBackQuestion: 'Swap this game for the previous one?',
   yes: 'Yes',

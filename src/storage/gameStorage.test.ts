@@ -4,14 +4,20 @@ import { loadGame, saveGame } from './gameStorage';
 
 const items = new Map<string, string>();
 let capacity = Infinity;
+let longestTotal = Infinity;
 
 beforeEach(() => {
   items.clear();
   capacity = Infinity;
+  longestTotal = Infinity;
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => items.get(key) ?? null,
+    removeItem: (key: string) => items.delete(key),
     setItem: (key: string, value: string) => {
       if (items.size >= capacity && !items.has(key)) throw new Error('QuotaExceededError');
+      const others = [...items].filter(([other]) => other !== key);
+      const total = others.reduce((sum, [, text]) => sum + text.length, value.length);
+      if (total > longestTotal) throw new Error('QuotaExceededError');
       items.set(key, value);
     },
   });
@@ -37,6 +43,14 @@ it('falls back to the previous save when the latest is damaged', () => {
 it('reports the game as saved when only the backup does not fit', () => {
   capacity = 1;
   saveGame(first);
+  expect(saveGame(second)).toBe(true);
+  expect(loadGame()).toEqual(second);
+});
+
+it('gives up the backup when the game needs its space', () => {
+  saveGame(first);
+  saveGame(first);
+  longestTotal = JSON.stringify(second).length;
   expect(saveGame(second)).toBe(true);
   expect(loadGame()).toEqual(second);
 });

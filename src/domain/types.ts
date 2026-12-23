@@ -48,4 +48,6 @@ export interface Game {
   turn: Turn | null;
   wheelTurns: number;
   balance: Balance;
+  /** Everyone as they were before the first spin. Missing in games saved by older versions. */
+  beginning?: Player[];
 }

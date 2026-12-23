@@ -1,8 +1,17 @@
 import { effectiveSize, pickGift, withReveal, withSizeCount, withTotal } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
-import { COLOR_ORDER, newPlayer } from './presets';
+import { COLOR_ORDER, newPlayer, STARTING_TURNS } from './presets';
 import { landingTurns } from './spin';
-import type { Balance, Game, Gift, GiftSize, Player, PlayerColor, Reveal } from './types';
+import type {
+  Balance,
+  Game,
+  Gift,
+  GiftSize,
+  OpenedGift,
+  Player,
+  PlayerColor,
+  Reveal,
+} from './types';
 
 export const MAX_PLAYERS = 8;
 
@@ -88,6 +97,19 @@ export function currentTurn(game: Game) {
   return game.turn && player && gift ? { ...game.turn, player, gift } : null;
 }
 
+/** The same family before the first spin, with every gift closed again. */
+export function resetToBeginning(game: Game): Game {
+  const players = game.beginning ?? game.opened.reduce(returnGift, game).players;
+  return {
+    ...game,
+    players,
+    opened: [],
+    turn: null,
+    wheelTurns: STARTING_TURNS,
+    beginning: undefined,
+  };
+}
+
 function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
   const slices = wheelSlices(game);
   if (currentTurn(game) || slices.length === 0) return game;
@@ -97,6 +119,7 @@ function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
   const toTurns = landingTurns(game.wheelTurns, action.wheelChance, slice);
   return {
     ...game,
+    beginning: game.opened.length === 0 ? game.players : game.beginning,
     wheelTurns: toTurns % 1,
     turn: {
       playerId: player.id,
@@ -124,8 +147,14 @@ function finishTurn(game: Game, now: number): Game {
 function putBack(game: Game, giftId: string): Game {
   const entry = game.opened.find((candidate) => candidate.gift.id === giftId);
   if (!entry) return game;
-  const restored = updateGifts(game, entry.playerId, (gifts) => [...gifts, entry.gift]);
-  return { ...restored, opened: game.opened.filter((candidate) => candidate !== entry) };
+  return {
+    ...returnGift(game, entry),
+    opened: game.opened.filter((candidate) => candidate !== entry),
+  };
+}
+
+function returnGift(game: Game, { playerId, gift }: OpenedGift): Game {
+  return updateGifts(game, playerId, (gifts) => [...gifts, gift]);
 }
 
 function addPlayer(game: Game, name: string): Game {

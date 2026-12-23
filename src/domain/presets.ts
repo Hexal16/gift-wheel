@@ -12,6 +12,9 @@ export const COLOR_ORDER: PlayerColor[] = [
   'snow',
 ];
 
+/** Turns the first slice up to the pointer. */
+export const STARTING_TURNS = 0.875;
+
 export const WASHING_MACHINE: Reveal = {
   kind: 'washing-machine',
   title: 'A Samsung washing machine!',
@@ -30,7 +33,7 @@ export function newGame(names: string[]): Game {
     players,
     opened: [],
     turn: null,
-    wheelTurns: 0.875,
+    wheelTurns: STARTING_TURNS,
     balance: 'same-count',
   };
 }
