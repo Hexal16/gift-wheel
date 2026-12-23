@@ -7,7 +7,8 @@ const REPLACED_KEY = 'gift-wheel/replaced';
 /** Returns false when the browser refused to save, for example because storage is full. */
 export function saveGame(game: Game): boolean {
   const previous = readText(GAME_KEY);
-  const saved = write(GAME_KEY, JSON.stringify(game));
+  const text = JSON.stringify(game);
+  const saved = write(GAME_KEY, text) || (remove(BACKUP_KEY) && write(GAME_KEY, text));
   if (saved && previous) write(BACKUP_KEY, previous);
   return saved;
 }
@@ -37,6 +38,15 @@ function readText(key: string) {
     return localStorage.getItem(key);
   } catch {
     return null;
+  }
+}
+
+function remove(key: string) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    return false;
   }
 }
 

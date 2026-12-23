@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { sounds } from '../audio/sounds';
-import { MAX_PLAYERS } from '../domain/game';
+import { MAX_PLAYERS, resetToBeginning } from '../domain/game';
 import { newGame } from '../domain/presets';
 import type { Game } from '../domain/types';
 import { useText } from '../i18n/language';
@@ -89,9 +89,16 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
       </fieldset>
 
       <footer>
+        {game.opened.length > 0 && (
+          <ConfirmButton
+            label={text.reset}
+            question={text.resetQuestion}
+            onConfirm={() => replaceGame(resetToBeginning(game))}
+          />
+        )}
         <ConfirmButton
-          label={text.startOver}
-          question={text.startOverQuestion}
+          label={text.newGame}
+          question={text.newGameQuestion}
           onConfirm={() => replaceGame(freshGame())}
         />
         {replaced && (

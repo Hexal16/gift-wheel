@@ -81,8 +81,10 @@ export const lv: Text = {
   sameCount: 'Visi atver vienādu skaitu dāvanu',
   finishTogether: 'Visi pabeidz aptuveni vienā laikā',
 
-  startOver: 'Sākt no jauna',
-  startOverQuestion: 'Aizstāt šo spēli ar jaunu?',
+  reset: 'Atgriezties sākumā',
+  resetQuestion: 'Aizvērt visas dāvanas un atjaunot sākuma vārdus un dāvanu skaitu?',
+  newGame: 'Jauna spēle ar parauga vārdiem',
+  newGameQuestion: 'Aizstāt jūsu vārdus un dāvanas ar paraugu?',
   bringBack: 'Atgriezt iepriekšējo spēli',
   bringBackQuestion: 'Apmainīt šo spēli pret iepriekšējo?',
   yes: 'Jā',

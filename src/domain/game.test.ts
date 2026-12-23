@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentTurn, reduce } from './game';
+import { currentTurn, reduce, resetToBeginning } from './game';
 import { countOf, effectiveSize, newGift, newGifts } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
 import { newGame as createGame, WASHING_MACHINE } from './presets';
@@ -106,5 +106,44 @@ describe('gifts', () => {
     expect(last.reveal).toEqual({ ...WASHING_MACHINE, photo });
     game = reduce(game, { type: 'put-back', giftId: last.id });
     expect(game.players[0].waiting).toEqual([last]);
+  });
+});
+
+describe('reset to the beginning', () => {
+  const played = () => {
+    const [mamma, gerda] = newGame().players;
+    let game = newGame();
+    game = { ...game, players: [mamma, { ...gerda, name: 'Ģerda' }] };
+    const beginning = game.players;
+    for (let turn = 0; turn < 4; turn++) game = playTurn(game);
+    return { game, beginning };
+  };
+
+  it('restores names, gifts, sizes and surprises after changes in the middle', () => {
+    const { game, beginning } = played();
+    const [{ id: playerId }, { id: removed }] = beginning;
+    let changed = reduce(game, { type: 'edit-player', playerId, name: 'Someone else' });
+    changed = reduce(changed, { type: 'set-total', playerId, total: 20 });
+    changed = reduce(changed, { type: 'remove-player', playerId: removed });
+
+    const reset = resetToBeginning(changed);
+    expect(reset.players).toEqual(beginning);
+    expect(reset.opened).toEqual([]);
+    expect(reset.turn).toBeNull();
+  });
+
+  it('puts every opened gift back in games saved before this existed', () => {
+    const { game, beginning } = played();
+    const reset = resetToBeginning({ ...game, beginning: undefined });
+    const ids = (players: Game['players']) =>
+      players.map((player) => player.waiting.map((gift) => gift.id).sort());
+    expect(ids(reset.players)).toEqual(ids(beginning));
+  });
+
+  it('remembers changes made before the first counted spin', () => {
+    let game = reduce(spin(newGame()), { type: 'cancel-turn' });
+    const playerId = game.players[1].id;
+    game = reduce(game, { type: 'set-total', playerId, total: 9 });
+    expect(resetToBeginning(playTurn(game)).players[1].waiting).toHaveLength(9);
   });
 });
