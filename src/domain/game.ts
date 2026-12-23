@@ -13,13 +13,14 @@ export type Action =
   | { type: 'finish-turn'; now: number }
   | { type: 'cancel-turn' }
   | { type: 'put-back'; giftId: string }
-  | { type: 'add-player' }
+  | { type: 'add-player'; name: string }
   | { type: 'remove-player'; playerId: string }
   | { type: 'edit-player'; playerId: string; name?: string; color?: PlayerColor }
   | { type: 'set-total'; playerId: string; total: number }
   | { type: 'set-size-count'; playerId: string; size: GiftSize; count: number }
   | { type: 'add-reveal'; playerId: string; reveal: Reveal; size: GiftSize }
   | { type: 'remove-reveal'; playerId: string; giftId: string }
+  | { type: 'set-reveal-photo'; playerId: string; giftId: string; photo: string }
   | { type: 'set-balance'; balance: Balance }
   | { type: 'load'; game: Game };
 
@@ -38,7 +39,7 @@ export function reduce(game: Game, action: Action): Game {
     case 'put-back':
       return putBack(game, action.giftId);
     case 'add-player':
-      return addPlayer(game);
+      return addPlayer(game, action.name);
     case 'remove-player':
       return {
         ...game,
@@ -64,6 +65,14 @@ export function reduce(game: Game, action: Action): Game {
     case 'remove-reveal':
       return updateGifts(game, action.playerId, (gifts) =>
         gifts.map((gift) => (gift.id === action.giftId ? { ...gift, reveal: null } : gift)),
+      );
+    case 'set-reveal-photo':
+      return updateGifts(game, action.playerId, (gifts) =>
+        gifts.map((gift) =>
+          gift.id === action.giftId && gift.reveal
+            ? { ...gift, reveal: { ...gift.reveal, photo: action.photo } }
+            : gift,
+        ),
       );
     case 'set-balance':
       return { ...game, balance: action.balance };
@@ -119,11 +128,11 @@ function putBack(game: Game, giftId: string): Game {
   return { ...restored, opened: game.opened.filter((candidate) => candidate !== entry) };
 }
 
-function addPlayer(game: Game): Game {
+function addPlayer(game: Game, name: string): Game {
   if (game.players.length >= MAX_PLAYERS) return game;
   const used = new Set(game.players.map((player) => player.color));
   const color = COLOR_ORDER.find((candidate) => !used.has(candidate)) ?? COLOR_ORDER[0];
-  const player = newPlayer(`Player ${game.players.length + 1}`, color);
+  const player = newPlayer(name, color);
   return { ...game, players: [...game.players, player] };
 }
 

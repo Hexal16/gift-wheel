@@ -30,7 +30,7 @@ export class GiftPile extends THREE.Group {
     this.visible = player.waiting.length > 0;
     if (!this.visible) return;
 
-    const stacked = stackGifts(player.waiting);
+    const stacked = stackGifts(player);
     stacked.forEach(({ x, y, width }, i) => {
       const random = seededRandom(i * 97 + player.name.length);
       random();
@@ -41,9 +41,10 @@ export class GiftPile extends THREE.Group {
       this.boxes.add(box);
     });
     this.size.set(
-      Math.max(1.5, ...stacked.map((box) => (Math.abs(box.x) + box.width / 2) * 2)) + 0.2,
-      Math.max(...stacked.map((box) => box.y + boxHeight(box.width))) + 0.35,
+      Math.max(1.5, ...stacked.map((box) => (Math.abs(box.x) + box.width / 2) * 2)) + 0.25,
+      Math.max(...stacked.map((box) => box.y + boxHeight(box.width))) + 0.5,
     );
+    this.boxes.position.y = (Math.max(...stacked.map((box) => box.width)) / 2) * Math.sin(TILT);
     this.hop = 1;
   }
 

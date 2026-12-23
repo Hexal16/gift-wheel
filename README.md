@@ -9,7 +9,10 @@ npm install
 npm run dev
 ```
 
+Play it at <https://hexal16.github.io/gift-wheel/>.
+
 `npm test` checks the game rules. `npm run build` writes the finished app to `dist`.
+`npm run deploy` publishes it to GitHub Pages through the `gh-pages` branch.
 
 ## How it is organised
 
@@ -19,6 +22,7 @@ npm run dev
 | `src/storage` | Saves the game in the browser before each change is shown. |
 | `src/scene` | The 3D scene, built with Three.js. |
 | `src/audio` | Sounds made with Web Audio, with no sound files. |
+| `src/i18n` | English and Latvian text. |
 | `src/ui` | Buttons and forms, built with React. |
 
 ## How the wheel is fair

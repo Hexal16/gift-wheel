@@ -1,9 +1,11 @@
-import { type ChangeEvent, useState } from 'react';
+import { useState } from 'react';
 import { SIZES } from '../domain/gifts';
 import { WASHING_MACHINE } from '../domain/presets';
 import type { GiftSize, Player } from '../domain/types';
+import { useText } from '../i18n/language';
+import { revealTitle } from '../i18n/revealTitle';
 import type { Dispatch } from '../storage/useGame';
-import { shrinkPhoto } from './shrinkPhoto';
+import { PhotoInput } from './PhotoInput';
 
 interface Props {
   player: Player;
@@ -12,6 +14,7 @@ interface Props {
 
 /** Prepares gifts that open on the screen. Titles stay hidden until someone asks to see them. */
 export function RevealEditor({ player, dispatch }: Props) {
+  const text = useText();
   const playerId = player.id;
   const surprises = player.waiting.filter((gift) => gift.reveal);
   const [peeking, setPeeking] = useState(false);
@@ -19,10 +22,6 @@ export function RevealEditor({ player, dispatch }: Props) {
   const [photo, setPhoto] = useState<string>();
   const [size, setSize] = useState<GiftSize>('big');
 
-  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) setPhoto(await shrinkPhoto(file));
-  };
   const addCustom = () => {
     const reveal = { kind: 'custom' as const, title: title.trim(), photo };
     dispatch({ type: 'add-reveal', playerId, size, reveal });
@@ -33,20 +32,27 @@ export function RevealEditor({ player, dispatch }: Props) {
   return (
     <details>
       <summary>
-        Surprise reveal <small>{surprises.length ? `${surprises.length} ready` : 'optional'}</small>
+        {text.surprises}{' '}
+        <small>{surprises.length ? text.surprisesReady(surprises.length) : text.optional}</small>
       </summary>
       {surprises.map((gift) => (
         <div className="surprise" key={gift.id}>
-          <span>{peeking ? gift.reveal!.title : 'Hidden surprise'}</span>
-          <button onClick={() => setPeeking(!peeking)}>{peeking ? 'Hide' : 'Peek'}</button>
+          <span>{peeking ? revealTitle(gift.reveal!, text) : text.hiddenSurprise}</span>
+          <button onClick={() => setPeeking(!peeking)}>{peeking ? text.hide : text.peek}</button>
+          <PhotoInput
+            label={gift.reveal!.photo ? text.changePhoto : text.addRealPhoto}
+            onChoose={(chosen) =>
+              dispatch({ type: 'set-reveal-photo', playerId, giftId: gift.id, photo: chosen })
+            }
+          />
           <button onClick={() => dispatch({ type: 'remove-reveal', playerId, giftId: gift.id })}>
-            Remove
+            {text.remove}
           </button>
         </div>
       ))}
-      <p className="hint">The wheel shows a closed gift. Tap it and it opens on the screen.</p>
+      <p className="hint">{text.revealHint}</p>
       <label className="field">
-        This surprise is a
+        {text.surpriseSize}
         <select
           id={`size-${playerId}`}
           value={size}
@@ -54,7 +60,7 @@ export function RevealEditor({ player, dispatch }: Props) {
         >
           {SIZES.map((option) => (
             <option key={option} value={option}>
-              {option} gift
+              {text.sized[option]}
             </option>
           ))}
         </select>
@@ -63,25 +69,22 @@ export function RevealEditor({ player, dispatch }: Props) {
         className="wide"
         onClick={() => dispatch({ type: 'add-reveal', playerId, size, reveal: WASHING_MACHINE })}
       >
-        Add Samsung washing machine
+        {text.addWashingMachine}
       </button>
       <label className="field">
-        Or your own surprise
+        {text.ownSurprise}
         <input
           id={`title-${playerId}`}
           value={title}
           maxLength={60}
-          placeholder="What is inside?"
+          placeholder={text.whatIsInside}
           onChange={(event) => setTitle(event.target.value)}
         />
       </label>
       <div className="row">
-        <label className="file">
-          {photo ? 'Photo added' : 'Add a photo'}
-          <input type="file" accept="image/*" onChange={choosePhoto} />
-        </label>
+        <PhotoInput label={photo ? text.photoAdded : text.addPhoto} onChoose={setPhoto} />
         <button disabled={!title.trim()} onClick={addCustom}>
-          Add surprise
+          {text.addSurprise}
         </button>
       </div>
     </details>

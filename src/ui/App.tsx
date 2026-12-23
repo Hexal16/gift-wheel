@@ -4,6 +4,7 @@ import { currentTurn } from '../domain/game';
 import { wheelSlices } from '../domain/odds';
 import { SPIN_MS } from '../domain/spin';
 import type { Player } from '../domain/types';
+import { useText } from '../i18n/language';
 import { useGame } from '../storage/useGame';
 import { GiftPanel } from './GiftPanel';
 import { Header } from './Header';
@@ -17,12 +18,14 @@ import { WinnerOverlay } from './WinnerOverlay';
 const DRUM_ROLL_SECONDS = 3;
 
 export function App() {
-  const { game, saved, dispatch } = useGame();
+  const text = useText();
+  const { game, saved, dispatch } = useGame(text.defaultNames);
   const [editing, setEditing] = useState<string | 'all' | null>(null);
   const turn = currentTurn(game);
   const phase = useTurnPhase(turn);
   const slices = wheelSlices(game);
   const everythingOpened = slices.length === 0 && game.opened.length > 0;
+  const isCrowded = game.players.length > 4;
   const half = Math.ceil(game.players.length / 2);
 
   useKeepScreenOn();
@@ -71,8 +74,8 @@ export function App() {
 
   return (
     <>
-      <SceneCanvas game={game} phase={phase} />
-      <main className="table" data-players={game.players.length} inert={phase === 'won'}>
+      <SceneCanvas game={game} phase={phase} finished={everythingOpened} />
+      <main className={isCrowded ? 'table crowded' : 'table'} inert={phase === 'won'}>
         <Header saved={saved} disabled={phase !== 'ready'} onEdit={() => setEditing('all')} />
         <div className="piles left">{game.players.slice(0, half).map(pile)}</div>
         <div className="wheel" data-wheel>
@@ -82,7 +85,7 @@ export function App() {
             disabled={phase !== 'ready' || slices.length === 0}
             onClick={spin}
           >
-            {everythingOpened ? 'The end' : 'Spin'}
+            {everythingOpened ? text.theEnd : text.spin}
           </button>
         </div>
         <div className="piles right">{game.players.slice(half).map(pile)}</div>

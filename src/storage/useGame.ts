@@ -7,8 +7,8 @@ import { loadGame, onSavedElsewhere, saveGame } from './gameStorage';
 export type Dispatch = (action: Action) => void;
 
 /** The game, saved before every change reaches the screen. */
-export function useGame() {
-  const [game, setGame] = useState<Game>(() => loadGame() ?? newGame());
+export function useGame(defaultNames: string[]) {
+  const [game, setGame] = useState<Game>(() => loadGame() ?? newGame(defaultNames));
   const [saved, setSaved] = useState(true);
   const latest = useRef(game);
 

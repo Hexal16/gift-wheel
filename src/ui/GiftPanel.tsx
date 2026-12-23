@@ -3,6 +3,7 @@ import { sounds } from '../audio/sounds';
 import { MAX_PLAYERS } from '../domain/game';
 import { newGame } from '../domain/presets';
 import type { Game } from '../domain/types';
+import { useText } from '../i18n/language';
 import { keepReplacedGame, loadReplacedGame } from '../storage/gameStorage';
 import type { Dispatch } from '../storage/useGame';
 import { ConfirmButton } from './ConfirmButton';
@@ -17,6 +18,7 @@ interface Props {
 }
 
 export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
+  const text = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const [replaced, setReplaced] = useState(loadReplacedGame);
 
@@ -30,17 +32,17 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
     setReplaced(game);
     dispatch({ type: 'load', game: next });
   };
-  const freshGame = (): Game => ({ ...newGame(), balance: game.balance });
+  const freshGame = (): Game => ({ ...newGame(text.defaultNames), balance: game.balance });
 
   return (
     <dialog ref={dialog} className="panel" onClose={onClose} onClick={() => sounds.tap()}>
       <header>
-        <h2>Gifts and players</h2>
+        <h2>{text.panelTitle}</h2>
         <button id="done" className="primary" onClick={() => dialog.current!.close()}>
-          Done
+          {text.done}
         </button>
       </header>
-      <p className="hint">Every change is saved right away. Change numbers whenever you like.</p>
+      <p className="hint">{text.savedHint}</p>
 
       {game.players.map((player) => (
         <PlayerEditor
@@ -51,15 +53,21 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
         />
       ))}
       {game.players.length < MAX_PLAYERS && (
-        <button id="add-player" className="wide" onClick={() => dispatch({ type: 'add-player' })}>
-          Add a person
+        <button
+          id="add-player"
+          className="wide"
+          onClick={() =>
+            dispatch({ type: 'add-player', name: text.newPlayer(game.players.length + 1) })
+          }
+        >
+          {text.addPerson}
         </button>
       )}
 
       <OpenedList game={game} dispatch={dispatch} />
 
       <fieldset className="balance">
-        <legend>What should the wheel even out?</legend>
+        <legend>{text.balanceTitle}</legend>
         <label>
           <input
             type="radio"
@@ -67,7 +75,7 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
             checked={game.balance === 'same-count'}
             onChange={() => dispatch({ type: 'set-balance', balance: 'same-count' })}
           />
-          Everyone opens the same number of gifts
+          {text.sameCount}
         </label>
         <label>
           <input
@@ -76,20 +84,20 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
             checked={game.balance === 'finish-together'}
             onChange={() => dispatch({ type: 'set-balance', balance: 'finish-together' })}
           />
-          Everyone finishes around the same time
+          {text.finishTogether}
         </label>
       </fieldset>
 
       <footer>
         <ConfirmButton
-          label="Start over"
-          question="Replace this game with a new one?"
+          label={text.startOver}
+          question={text.startOverQuestion}
           onConfirm={() => replaceGame(freshGame())}
         />
         {replaced && (
           <ConfirmButton
-            label="Bring back the previous game"
-            question="Swap this game for the previous one?"
+            label={text.bringBack}
+            question={text.bringBackQuestion}
             onConfirm={() => replaceGame(replaced)}
           />
         )}

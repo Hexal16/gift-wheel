@@ -2,15 +2,12 @@ import { useEffect, useState } from 'react';
 import { sounds } from '../audio/sounds';
 import type { currentTurn } from '../domain/game';
 import { effectiveSize, SIZES } from '../domain/gifts';
-import type { Gift, GiftSize } from '../domain/types';
+import type { Gift } from '../domain/types';
+import { useText } from '../i18n/language';
+import { revealTitle } from '../i18n/revealTitle';
 import { PALETTE } from '../scene/palette';
 import type { Dispatch } from '../storage/useGame';
 
-const GIFT_LABEL: Record<GiftSize, string> = {
-  small: 'Open a small gift',
-  medium: 'Open a medium gift',
-  big: 'Open THE big gift!',
-};
 const SHAKE_MS = 1100;
 
 interface Props {
@@ -20,6 +17,7 @@ interface Props {
 }
 
 export function WinnerOverlay({ turn, playerIndex, dispatch }: Props) {
+  const text = useText();
   const { player, gift, unwrapped } = turn;
   const [revealed, setRevealed] = useState(unwrapped);
   const size = effectiveSize(player, gift);
@@ -41,24 +39,24 @@ export function WinnerOverlay({ turn, playerIndex, dispatch }: Props) {
   }, [unwrapped]);
 
   const isSurprise = gift.reveal !== null;
-  const instruction = size ? GIFT_LABEL[size] : 'Pick a gift and open it';
+  const instruction = size ? text.openSize[size] : text.openAny;
 
   return (
     <section className="winner" style={{ color: ink }} aria-live="polite">
       <div className="winner-title">
         <h2>{player.name}</h2>
-        <p>{isSurprise ? !unwrapped && 'Tap the gift' : instruction}</p>
+        <p>{isSurprise ? !unwrapped && text.tapTheGift : instruction}</p>
       </div>
       {isSurprise && !unwrapped && (
         <button
           id="unwrap"
           className="unwrap"
-          aria-label="Open the gift"
+          aria-label={text.openTheGift}
           onClick={() => dispatch({ type: 'unwrap' })}
         />
       )}
       <div className="winner-actions">
-        {revealed && gift.reveal && <p className="prize">{gift.reveal.title}</p>}
+        {revealed && gift.reveal && <p className="prize">{revealTitle(gift.reveal, text)}</p>}
         {!isSurprise && (
           <OtherSizes
             gifts={player.waiting}
@@ -72,12 +70,12 @@ export function WinnerOverlay({ turn, playerIndex, dispatch }: Props) {
             className="primary"
             onClick={() => dispatch({ type: 'finish-turn', now: Date.now() })}
           >
-            Opened, next!
+            {text.openedNext}
           </button>
         )}
         {!unwrapped && (
           <button id="again" className="quiet" onClick={() => dispatch({ type: 'cancel-turn' })}>
-            Don’t count this spin
+            {text.dontCount}
           </button>
         )}
       </div>
@@ -92,20 +90,21 @@ interface OtherSizesProps {
 }
 
 function OtherSizes({ gifts, current, onChoose }: OtherSizesProps) {
+  const text = useText();
   const choices = [...SIZES, null]
     .map((size) => gifts.find((gift) => gift.size === size && !gift.reveal))
     .filter((gift) => gift !== undefined);
   if (choices.length < 2) return null;
 
   return (
-    <div className="sizes" role="group" aria-label="Which gift is it?">
+    <div className="sizes" role="group" aria-label={text.whichGift}>
       {choices.map((gift) => (
         <button
           key={gift.size ?? 'any'}
           aria-pressed={gift.size === current.size}
           onClick={() => onChoose(gift.id)}
         >
-          {gift.size ?? 'any size'}
+          {gift.size ? text.sizeChoice[gift.size] : text.anySize}
         </button>
       ))}
     </div>

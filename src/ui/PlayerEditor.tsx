@@ -1,18 +1,13 @@
 import type { CSSProperties } from 'react';
 import { countOf, MAX_GIFTS, SIZES } from '../domain/gifts';
 import { COLOR_ORDER } from '../domain/presets';
-import type { GiftSize, Player } from '../domain/types';
+import type { Player } from '../domain/types';
+import { useText } from '../i18n/language';
 import { PALETTE } from '../scene/palette';
 import type { Dispatch } from '../storage/useGame';
 import { ConfirmButton } from './ConfirmButton';
 import { RevealEditor } from './RevealEditor';
 import { Stepper } from './Stepper';
-
-const SIZE_LABEL: Record<GiftSize, string> = {
-  small: 'Small',
-  medium: 'Medium',
-  big: 'THE big gift',
-};
 
 interface Props {
   player: Player;
@@ -21,6 +16,7 @@ interface Props {
 }
 
 export function PlayerEditor({ player, canRemove, dispatch }: Props) {
+  const text = useText();
   const playerId = player.id;
   const unsized = countOf(player, null);
   const colors = { '--base': PALETTE[player.color].base } as CSSProperties;
@@ -30,12 +26,15 @@ export function PlayerEditor({ player, canRemove, dispatch }: Props) {
       <input
         id={`name-${playerId}`}
         className="name"
-        aria-label="Name"
+        aria-label={text.name}
         maxLength={18}
         value={player.name}
         onChange={(event) => dispatch({ type: 'edit-player', playerId, name: event.target.value })}
+        onBlur={() => {
+          if (!player.name.trim()) dispatch({ type: 'edit-player', playerId, name: text.someone });
+        }}
       />
-      <div className="colors" role="group" aria-label="Colour">
+      <div className="colors" role="group" aria-label={text.color}>
         {COLOR_ORDER.map((color) => (
           <button
             key={color}
@@ -48,34 +47,34 @@ export function PlayerEditor({ player, canRemove, dispatch }: Props) {
       </div>
 
       <Stepper
-        label="Gifts left"
+        label={text.giftsLeft}
         value={player.waiting.length}
         max={MAX_GIFTS}
         onChange={(total) => dispatch({ type: 'set-total', playerId, total })}
       />
       <details>
         <summary>
-          Sizes <small>optional</small>
+          {text.sizes} <small>{text.optional}</small>
         </summary>
         {SIZES.map((size) => (
           <Stepper
             key={size}
-            label={SIZE_LABEL[size]}
+            label={text.sizeLabel[size]}
             value={countOf(player, size)}
             max={MAX_GIFTS}
             onChange={(count) => dispatch({ type: 'set-size-count', playerId, size, count })}
           />
         ))}
         <p className="hint">
-          {unsized > 0 && `${unsized} without a size. `}
-          The last gift without a size becomes the big one.
+          {unsized > 0 && `${text.withoutSize(unsized)} `}
+          {text.lastIsBig}
         </p>
       </details>
       <RevealEditor player={player} dispatch={dispatch} />
       {canRemove && (
         <ConfirmButton
-          label="Remove this person"
-          question={`Remove ${player.name} and all their gifts?`}
+          label={text.removePerson}
+          question={text.removeQuestion(player.name)}
           onConfirm={() => dispatch({ type: 'remove-player', playerId })}
         />
       )}

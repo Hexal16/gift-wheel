@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { currentTurn, reduce } from './game';
 import { countOf, effectiveSize, newGift, newGifts } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
-import { newGame, WASHING_MACHINE } from './presets';
+import { newGame as createGame, WASHING_MACHINE } from './presets';
 import { SPIN_MS, turnsAt } from './spin';
 import type { Game } from './types';
 
+const newGame = () => createGame(['Mamma', 'Gerda', 'Brother', 'Dad']);
 const spin = (game: Game, wheelChance = Math.random(), giftChance = Math.random()) =>
   reduce(game, { type: 'spin', wheelChance, giftChance, now: 0 });
 const playTurn = (game: Game, wheelChance?: number) =>
@@ -96,9 +97,13 @@ describe('gifts', () => {
     let game: Game = { ...newGame(), players: [mamma] };
     game = reduce(game, { type: 'add-reveal', playerId, reveal: WASHING_MACHINE, size: 'big' });
     expect(game.players[0].waiting).toHaveLength(8);
+
+    const prepared = game.players[0].waiting.find((gift) => gift.reveal)!;
+    const photo = 'data:image/jpeg;base64,';
+    game = reduce(game, { type: 'set-reveal-photo', playerId, giftId: prepared.id, photo });
     for (let turn = 0; turn < 8; turn++) game = playTurn(game);
     const last = game.opened.at(-1)!.gift;
-    expect(last.reveal).toEqual(WASHING_MACHINE);
+    expect(last.reveal).toEqual({ ...WASHING_MACHINE, photo });
     game = reduce(game, { type: 'put-back', giftId: last.id });
     expect(game.players[0].waiting).toEqual([last]);
   });

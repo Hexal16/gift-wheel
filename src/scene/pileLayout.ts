@@ -1,4 +1,5 @@
-import type { Gift, GiftSize } from '../domain/types';
+import { effectiveSize } from '../domain/gifts';
+import type { Gift, GiftSize, Player } from '../domain/types';
 
 export interface StackedGift {
   gift: Gift;
@@ -20,9 +21,9 @@ const GAP = 0.03;
 export const boxHeight = (width: number) => width * 0.78;
 
 /** Stacks boxes like falling blocks: the largest first, each where the pile is lowest. */
-export function stackGifts(gifts: Gift[]): StackedGift[] {
+export function stackGifts(player: Player): StackedGift[] {
   const placed: StackedGift[] = [];
-  const widthOf = (gift: Gift) => BOX_WIDTH[gift.size ?? 'unknown'];
+  const widthOf = (gift: Gift) => BOX_WIDTH[effectiveSize(player, gift) ?? 'unknown'];
   const topAt = (left: number, right: number) =>
     Math.max(
       0,
@@ -31,7 +32,7 @@ export function stackGifts(gifts: Gift[]): StackedGift[] {
         .map((box) => box.y + boxHeight(box.width)),
     );
 
-  for (const gift of [...gifts].sort((a, b) => widthOf(b) - widthOf(a))) {
+  for (const gift of [...player.waiting].sort((a, b) => widthOf(b) - widthOf(a))) {
     const width = widthOf(gift);
     const edge = PILE_WIDTH / 2;
     const lefts = [-edge, ...placed.map((box) => box.x + box.width / 2 + GAP)].filter(

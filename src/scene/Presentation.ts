@@ -128,15 +128,15 @@ export class Presentation extends THREE.Group {
 }
 
 function createPrize(reveal: Reveal | null): THREE.Object3D {
-  if (reveal?.kind === 'washing-machine') return new WashingMachine();
-  return reveal?.photo ? createFramedPhoto(reveal.photo) : createStar();
+  if (reveal?.photo) return createFramedPhoto(reveal.photo);
+  return reveal?.kind === 'washing-machine' ? new WashingMachine() : createStar();
 }
 
 function createFramedPhoto(source: string) {
   const group = new THREE.Group();
   const image = new Image();
   image.onload = () => {
-    const scale = 1.1 / Math.max(image.width, image.height);
+    const scale = 1.45 / Math.max(image.width, image.height);
     const { canvas, ctx } = createCanvas(image.width, image.height);
     ctx.drawImage(image, 0, 0);
     const [width, height] = [image.width * scale, image.height * scale];
@@ -150,7 +150,7 @@ function createFramedPhoto(source: string) {
     );
     photo.position.z = 0.027;
     group.add(frame, photo);
-    group.children.forEach((child) => (child.position.y = 0.6));
+    group.children.forEach((child) => (child.position.y = 0.55));
   };
   image.src = source;
   return group;
