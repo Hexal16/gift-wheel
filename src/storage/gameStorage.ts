@@ -6,25 +6,17 @@ const REPLACED_KEY = 'gift-wheel/replaced';
 
 /** Returns false when the browser refused to save, for example because storage is full. */
 export function saveGame(game: Game): boolean {
-  try {
-    const previous = localStorage.getItem(GAME_KEY);
-    localStorage.setItem(GAME_KEY, JSON.stringify(game));
-    if (previous) localStorage.setItem(BACKUP_KEY, previous);
-    return true;
-  } catch {
-    return false;
-  }
+  const previous = readText(GAME_KEY);
+  const saved = write(GAME_KEY, JSON.stringify(game));
+  if (saved && previous) write(BACKUP_KEY, previous);
+  return saved;
 }
 
 export const loadGame = () => read(GAME_KEY) ?? read(BACKUP_KEY);
 
 /** Keeps the game that "Start over" replaces, so it can be brought back. */
 export function keepReplacedGame(game: Game) {
-  try {
-    localStorage.setItem(REPLACED_KEY, JSON.stringify(game));
-  } catch {
-    return;
-  }
+  write(REPLACED_KEY, JSON.stringify(game));
 }
 
 export const loadReplacedGame = () => read(REPLACED_KEY);
@@ -38,11 +30,22 @@ export function onSavedElsewhere(listener: (game: Game) => void) {
   return () => window.removeEventListener('storage', handle);
 }
 
-function read(key: string): Game | null {
+const read = (key: string) => parse(readText(key));
+
+function readText(key: string) {
   try {
-    return parse(localStorage.getItem(key));
+    return localStorage.getItem(key);
   } catch {
     return null;
+  }
+}
+
+function write(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
   }
 }
 

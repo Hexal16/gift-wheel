@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run"
+    "test": "vitest run",
+    "deploy": "npm test && npm run build && gh-pages --dist dist --nojekyll --message \"Publish the gift wheel\""
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
@@ -20,6 +21,7 @@
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "gh-pages": "^6.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
