@@ -1,0 +1,108 @@
+import { useEffect, useState } from 'react';
+import { sounds, unlockSound } from '../audio/sounds';
+import { currentTurn } from '../domain/game';
+import { wheelSlices } from '../domain/odds';
+import { SPIN_MS } from '../domain/spin';
+import type { Player } from '../domain/types';
+import { useGame } from '../storage/useGame';
+import { GiftPanel } from './GiftPanel';
+import { Header } from './Header';
+import { PlayerPile } from './PlayerPile';
+import { randomFraction } from './random';
+import { SceneCanvas } from './SceneCanvas';
+import { useKeepScreenOn } from './useKeepScreenOn';
+import { useTurnPhase } from './useTurnPhase';
+import { WinnerOverlay } from './WinnerOverlay';
+
+const DRUM_ROLL_SECONDS = 3;
+
+export function App() {
+  const { game, saved, dispatch } = useGame();
+  const [editing, setEditing] = useState<string | 'all' | null>(null);
+  const turn = currentTurn(game);
+  const phase = useTurnPhase(turn);
+  const slices = wheelSlices(game);
+  const everythingOpened = slices.length === 0 && game.opened.length > 0;
+  const half = Math.ceil(game.players.length / 2);
+
+  useKeepScreenOn();
+  useEffect(() => {
+    window.addEventListener('pointerdown', unlockSound);
+    window.addEventListener('keydown', unlockSound);
+    return () => {
+      window.removeEventListener('pointerdown', unlockSound);
+      window.removeEventListener('keydown', unlockSound);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (phase !== 'spinning' || !turn) return;
+    const untilRoll = turn.startedAt + SPIN_MS - DRUM_ROLL_SECONDS * 1000 - Date.now();
+    if (untilRoll < 0) return;
+    const timer = setTimeout(() => sounds.drumRoll(DRUM_ROLL_SECONDS), untilRoll);
+    return () => clearTimeout(timer);
+  }, [phase, turn?.startedAt]);
+
+  useEffect(() => {
+    if (everythingOpened) sounds.finale();
+  }, [everythingOpened]);
+
+  const spin = () => {
+    unlockSound();
+    sounds.spinStart();
+    dispatch({
+      type: 'spin',
+      wheelChance: randomFraction(),
+      giftChance: randomFraction(),
+      now: Date.now(),
+    });
+  };
+
+  const pile = (player: Player) => (
+    <PlayerPile
+      key={player.id}
+      player={player}
+      openedCount={game.opened.filter((entry) => entry.playerId === player.id).length}
+      chance={slices.find((slice) => slice.playerId === player.id)?.share ?? 0}
+      disabled={phase !== 'ready'}
+      onEdit={() => setEditing(player.id)}
+    />
+  );
+
+  return (
+    <>
+      <SceneCanvas game={game} phase={phase} />
+      <main className="table" data-players={game.players.length} inert={phase === 'won'}>
+        <Header saved={saved} disabled={phase !== 'ready'} onEdit={() => setEditing('all')} />
+        <div className="piles left">{game.players.slice(0, half).map(pile)}</div>
+        <div className="wheel" data-wheel>
+          <button
+            id="spin"
+            className="spin"
+            disabled={phase !== 'ready' || slices.length === 0}
+            onClick={spin}
+          >
+            {everythingOpened ? 'The end' : 'Spin'}
+          </button>
+        </div>
+        <div className="piles right">{game.players.slice(half).map(pile)}</div>
+      </main>
+      {phase === 'won' && turn && (
+        <WinnerOverlay
+          key={turn.startedAt}
+          turn={turn}
+          playerIndex={game.players.indexOf(turn.player)}
+          dispatch={dispatch}
+        />
+      )}
+      {editing && (
+        <GiftPanel
+          game={game}
+          focus={editing}
+          dispatch={dispatch}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </>
+  );
+}
