@@ -21,7 +21,7 @@ export function OpenedList({ game, dispatch }: Props) {
   return (
     <details className="opened">
       <summary>
-        {text.openedSoFar} <small>{game.opened.length}</small>
+        {text.removeSpin} <small>{game.opened.length}</small>
       </summary>
       <ol>
         {game.opened.toReversed().map(({ gift, playerId, size }) => (
@@ -30,7 +30,7 @@ export function OpenedList({ game, dispatch }: Props) {
               {nameOf(playerId)} <small>{labelOf(gift, size)}</small>
             </span>
             <button onClick={() => dispatch({ type: 'put-back', giftId: gift.id })}>
-              {text.putBack}
+              {text.remove}
             </button>
           </li>
         ))}
