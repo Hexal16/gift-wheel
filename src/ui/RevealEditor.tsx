@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { SIZES } from '../domain/gifts';
 import { WASHING_MACHINE } from '../domain/presets';
-import type { GiftSize, Player } from '../domain/types';
+import type { GiftSize, Player, Reveal } from '../domain/types';
 import { useText } from '../i18n/language';
 import { revealTitle } from '../i18n/revealTitle';
 import type { Dispatch } from '../storage/useGame';
 import { PhotoInput } from './PhotoInput';
+
+const hasPicture = (reveal: Reveal) => reveal.kind === 'washing-machine' || !!reveal.photo;
 
 interface Props {
   player: Player;
@@ -40,7 +42,7 @@ export function RevealEditor({ player, dispatch }: Props) {
           <span>{peeking ? revealTitle(gift.reveal!, text) : text.hiddenSurprise}</span>
           <button onClick={() => setPeeking(!peeking)}>{peeking ? text.hide : text.peek}</button>
           <PhotoInput
-            label={gift.reveal!.photo ? text.changePhoto : text.addRealPhoto}
+            label={hasPicture(gift.reveal!) ? text.changePhoto : text.addPhoto}
             onChoose={(chosen) =>
               dispatch({ type: 'set-reveal-photo', playerId, giftId: gift.id, photo: chosen })
             }

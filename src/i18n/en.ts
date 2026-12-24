@@ -15,6 +15,8 @@ export const en = {
 
   sound: 'Sound',
   language: 'Language',
+  fullscreen: 'Full screen',
+  leaveFullscreen: 'Leave full screen',
   editGifts: 'Edit gifts',
   notSaved: 'Not saved. This browser’s storage is full or switched off.',
 
@@ -74,7 +76,6 @@ export const en = {
   addSurprise: 'Add surprise',
   addPhoto: 'Add a photo',
   photoAdded: 'Photo added',
-  addRealPhoto: 'Add real photo',
   changePhoto: 'Change photo',
   photoFailed: 'This photo didn’t open. Try a JPG or PNG.',
 

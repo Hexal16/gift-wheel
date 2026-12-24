@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { isMuted, setMuted } from '../audio/sounds';
 import { type Language, useLanguage } from '../i18n/language';
+import { FullscreenButton } from './FullscreenButton';
 
 const LANGUAGES: Language[] = ['lv', 'en'];
 
@@ -44,6 +45,7 @@ export function Header({ saved, disabled, onEdit }: Props) {
       >
         <SpeakerIcon muted={muted} />
       </button>
+      <FullscreenButton />
       <button id="edit" className="chip strong" disabled={disabled} onClick={onEdit}>
         {text.editGifts}
       </button>
