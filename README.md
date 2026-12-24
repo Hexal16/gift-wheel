@@ -13,6 +13,7 @@ npm run dev
 
 `npm test` checks the game rules. `npm run build` writes the finished app to `dist`.
 `npm run deploy` publishes it to GitHub Pages through the `gh-pages` branch.
+Raise `version` in `package.json` for every release. The app shows it at the bottom of Edit gifts.
 
 ## How it is organised
 
@@ -28,7 +29,8 @@ npm run dev
 ## How the wheel is fair
 
 A slice is exactly as wide as that person's chance. It shrinks for every gift someone is ahead of the
-person furthest behind, and shrinks sharply for whoever was picked last. The numbers are at the top of
+person furthest behind, and shrinks sharply for whoever was picked last. When only one person is still waiting
+for their gift in a round, they get at least 70% of the wheel. The numbers are at the top of
 `src/domain/odds.ts`.
 
 The result is chosen and saved the moment the wheel starts, so a refresh cannot change it.

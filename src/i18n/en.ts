@@ -96,6 +96,7 @@ export const en = {
   savedStart: 'Saved. Reset now goes back to:',
   reset: 'Reset',
   resetQuestion: 'Go back to the saved names and gifts?',
+  version: 'Version',
   yes: 'Yes',
   no: 'No',
 };

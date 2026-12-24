@@ -24,6 +24,24 @@ describe('odds', () => {
     expect(share(game, game.players[0].id)).toBeLessThan(0.03);
   });
 
+  it('favors the one person still waiting in a round, and only then', () => {
+    const opens = (game: Game, index: number) => {
+      const { playerId, start, share } = wheelSlices(game)[index];
+      expect(playerId).toBe(game.players[index].id);
+      return playTurn(game, start + share / 2);
+    };
+    const twoWaiting = opens(opens(newGame(), 0), 1);
+    const [, , third, fourth] = twoWaiting.players;
+    expect(share(twoWaiting, third.id)).toBeCloseTo(share(twoWaiting, fourth.id));
+
+    const oneWaiting = opens(twoWaiting, 2);
+    expect(share(oneWaiting, fourth.id)).toBeCloseTo(0.7);
+    expect(wheelSlices(oneWaiting).reduce((sum, slice) => sum + slice.share, 0)).toBeCloseTo(1);
+
+    const everyoneLevel = opens(oneWaiting, 3);
+    expect(share(everyoneLevel, fourth.id)).toBeLessThan(0.1);
+  });
+
   it('keeps the number of opened gifts close together', () => {
     for (let round = 0; round < 200; round++) {
       let game = newGame();
