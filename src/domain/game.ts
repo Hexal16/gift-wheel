@@ -32,7 +32,7 @@ export type Action =
   | { type: 'set-reveal-photo'; playerId: string; giftId: string; photo: string }
   | { type: 'set-balance'; balance: Balance }
   | { type: 'new-game' }
-  | { type: 'start-game' }
+  | { type: 'save-start' }
   | { type: 'reset' };
 
 export function reduce(game: Game, action: Action): Game {
@@ -89,8 +89,8 @@ export function reduce(game: Game, action: Action): Game {
       return { ...game, balance: action.balance };
     case 'new-game':
       return { ...backToStart(game), start: undefined };
-    case 'start-game':
-      return { ...game, start: game.players };
+    case 'save-start':
+      return { ...game, start: withAllGiftsClosed(game) };
     case 'reset':
       return canReset(game) ? backToStart(game) : game;
   }
@@ -106,7 +106,7 @@ export function currentTurn(game: Game) {
 export const canReset = (game: Game) => game.start !== undefined || game.opened.length > 0;
 
 function backToStart(game: Game): Game {
-  const start = game.start ?? game.opened.reduce(returnGift, game).players;
+  const start = game.start ?? withAllGiftsClosed(game);
   return { ...game, players: start, start, opened: [], turn: null, wheelTurns: STARTING_TURNS };
 }
 
@@ -156,6 +156,8 @@ function putBack(game: Game, giftId: string): Game {
     opened: game.opened.filter((candidate) => candidate !== entry),
   };
 }
+
+const withAllGiftsClosed = (game: Game) => game.opened.reduce(returnGift, game).players;
 
 function returnGift(game: Game, { playerId, gift }: OpenedGift): Game {
   return updateGifts(game, playerId, (gifts) => [...gifts, gift]);

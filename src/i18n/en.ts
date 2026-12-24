@@ -43,7 +43,7 @@ export const en = {
 
   panelTitle: 'Gifts and players',
   done: 'Done',
-  savedHint: 'Changes here are saved right away and count for this game. Reset undoes them.',
+  savedHint: 'Changes count for this game. Tap Save if Reset should keep them too.',
   addPerson: 'Add a person',
   removePerson: 'Remove this person',
   removeQuestion: (name: string) => `Remove ${name} and all their gifts?`,
@@ -78,8 +78,9 @@ export const en = {
   changePhoto: 'Change photo',
   photoFailed: 'This photo didn’t open. Try a JPG or PNG.',
 
-  openedSoFar: 'Opened so far',
-  putBack: 'Put back',
+  removeSpin: 'Remove a wrong spin',
+  undoLast: 'Undo last spin',
+  undoQuestion: (name: string) => `${name} didn’t open a gift? The spin is removed.`,
   balanceTitle: 'What should the wheel even out?',
   sameCount: 'Everyone opens the same number of gifts',
   finishTogether: 'Everyone finishes around the same time',
@@ -89,8 +90,10 @@ export const en = {
   newGameHint:
     'Put in the names and gifts, then start. Reset always brings back what you enter here.',
   startGame: 'Start',
+  save: 'Save',
+  savedStart: 'Saved. Reset now goes back to:',
   reset: 'Reset',
-  resetQuestion: 'Go back to the names and gifts this game started with?',
+  resetQuestion: 'Go back to the saved names and gifts?',
   yes: 'Yes',
   no: 'No',
 };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { sounds } from '../audio/sounds';
 import { canReset, MAX_PLAYERS } from '../domain/game';
-import type { Game } from '../domain/types';
+import type { Game, Player } from '../domain/types';
 import { useText } from '../i18n/language';
 import type { Dispatch } from '../storage/useGame';
 import { ConfirmButton } from './ConfirmButton';
@@ -18,6 +18,8 @@ interface Props {
 export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
   const text = useText();
   const dialog = useRef<HTMLDialogElement>(null);
+  const [savedPlayers, setSavedPlayers] = useState<Player[] | null>(null);
+  const justSaved = savedPlayers === game.players;
   const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
@@ -30,12 +32,16 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
     setPreparing(true);
     dialog.current!.scrollTop = 0;
   };
+  const saveStart = () => {
+    dispatch({ type: 'save-start' });
+    setSavedPlayers(game.players);
+  };
   const reset = () => {
     dispatch({ type: 'reset' });
     dialog.current!.close();
   };
   const close = () => {
-    if (preparing) dispatch({ type: 'start-game' });
+    if (preparing) dispatch({ type: 'save-start' });
     onClose();
   };
 
@@ -54,12 +60,22 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
             question={text.newGameQuestion}
             onConfirm={prepareNewGame}
           />
+          <button id="save" onClick={saveStart}>
+            {text.save}
+          </button>
           {canReset(game) && (
             <ConfirmButton label={text.reset} question={text.resetQuestion} onConfirm={reset} />
           )}
         </div>
       )}
+      {justSaved && game.start && (
+        <p className="saved" role="status">
+          {text.savedStart}{' '}
+          {game.start.map((player) => `${player.name}: ${player.waiting.length}`).join(', ')}
+        </p>
+      )}
       <p className="hint">{preparing ? text.newGameHint : text.savedHint}</p>
+      <OpenedList game={game} dispatch={dispatch} />
 
       {game.players.map((player) => (
         <PlayerEditor
@@ -80,8 +96,6 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
           {text.addPerson}
         </button>
       )}
-
-      <OpenedList game={game} dispatch={dispatch} />
 
       <fieldset className="balance">
         <legend>{text.balanceTitle}</legend>

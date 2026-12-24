@@ -6,6 +6,7 @@ import { SPIN_MS } from '../domain/spin';
 import type { Player } from '../domain/types';
 import { useText } from '../i18n/language';
 import { useGame } from '../storage/useGame';
+import { ConfirmButton } from './ConfirmButton';
 import { GiftPanel } from './GiftPanel';
 import { Header } from './Header';
 import { PlayerPile } from './PlayerPile';
@@ -26,6 +27,8 @@ export function App() {
   const slices = wheelSlices(game);
   const everythingOpened = slices.length === 0 && game.opened.length > 0;
   const isCrowded = game.players.length > 4;
+  const lastSpin = game.opened.at(-1);
+  const lastWinner = game.players.find((player) => player.id === lastSpin?.playerId);
   const half = Math.ceil(game.players.length / 2);
 
   useKeepScreenOn();
@@ -77,6 +80,15 @@ export function App() {
       <SceneCanvas game={game} phase={phase} finished={everythingOpened} />
       <main className={isCrowded ? 'table crowded' : 'table'} inert={phase === 'won'}>
         <Header saved={saved} disabled={phase !== 'ready'} onEdit={() => setEditing('all')} />
+        {phase === 'ready' && lastSpin && lastWinner && (
+          <div className="undo" key={lastSpin.gift.id}>
+            <ConfirmButton
+              label={text.undoLast}
+              question={text.undoQuestion(lastWinner.name)}
+              onConfirm={() => dispatch({ type: 'put-back', giftId: lastSpin.gift.id })}
+            />
+          </div>
+        )}
         <div className="piles left">{game.players.slice(0, half).map(pile)}</div>
         <div className="wheel" data-wheel>
           <button

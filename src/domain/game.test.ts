@@ -110,7 +110,7 @@ describe('gifts', () => {
 });
 
 describe('new game and reset', () => {
-  const start = () => reduce(newGame(), { type: 'start-game' });
+  const start = () => reduce(newGame(), { type: 'save-start' });
 
   it('always resets to the names and gifts the game started with', () => {
     let game = start();
@@ -136,7 +136,7 @@ describe('new game and reset', () => {
     expect(game.opened).toEqual([]);
     const playerId = game.players[1].id;
     game = reduce(game, { type: 'edit-player', playerId, name: 'Jānis' });
-    game = reduce(game, { type: 'start-game' });
+    game = reduce(game, { type: 'save-start' });
     game = reduce(playTurn(game), { type: 'reset' });
     expect(game.players.map((player) => player.name)).toEqual(['Mamma', 'Jānis', 'Brother', 'Dad']);
   });
@@ -147,6 +147,28 @@ describe('new game and reset', () => {
     game = reduce(game, { type: 'set-total', playerId: game.players[1].id, total: 9 });
     game = reduce(playTurn(game), { type: 'reset' });
     expect(game.players[1].waiting).toHaveLength(9);
+  });
+
+  it('saves changes made during a game, counting the gifts already opened', () => {
+    let game = playTurn(playTurn(start()));
+    const playerId = game.players[2].id;
+    const left = game.players[2].waiting.length;
+    game = reduce(game, { type: 'set-total', playerId, total: left + 2 });
+    game = reduce(game, { type: 'save-start' });
+    expect(game.opened).toHaveLength(2);
+    game = reduce(playTurn(game), { type: 'reset' });
+    expect(game.players.map((player) => player.waiting.length)).toEqual([8, 5, 7, 5]);
+  });
+
+  it('removes any spin and restores the gift and the chances', () => {
+    const before = playTurn(start(), 0.1);
+    const after = playTurn(before, 0.9);
+    const removed = reduce(after, { type: 'put-back', giftId: after.opened[1].gift.id });
+    expect(removed.opened).toEqual(before.opened);
+    expect(wheelSlices(removed)).toEqual(wheelSlices(before));
+
+    const withoutFirst = reduce(after, { type: 'put-back', giftId: after.opened[0].gift.id });
+    expect(withoutFirst.opened).toEqual([after.opened[1]]);
   });
 
   it('closes every gift in games saved before starts were remembered', () => {

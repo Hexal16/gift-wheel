@@ -40,7 +40,8 @@ export const lv: Text = {
 
   panelTitle: 'Dāvanas un spēlētāji',
   done: 'Gatavs',
-  savedHint: 'Izmaiņas saglabājas uzreiz un attiecas uz šo spēli. Atiestatot tās pazūd.',
+  savedHint:
+    'Izmaiņas attiecas uz šo spēli. Lai tās paliktu arī pēc atiestatīšanas, spied Saglabāt.',
   addPerson: 'Pievienot spēlētāju',
   removePerson: 'Noņemt šo spēlētāju',
   removeQuestion: (name) => `Noņemt spēlētāju ${name} un visas viņa dāvanas?`,
@@ -75,8 +76,9 @@ export const lv: Text = {
   changePhoto: 'Mainīt foto',
   photoFailed: 'Šo foto neizdevās atvērt. Pamēģini JPG vai PNG.',
 
-  openedSoFar: 'Jau atvērtās',
-  putBack: 'Atlikt atpakaļ',
+  removeSpin: 'Noņemt kļūdainu griezienu',
+  undoLast: 'Atsaukt pēdējo',
+  undoQuestion: (name) => `${name} dāvanu neatvēra? Grieziens tiks noņemts.`,
   balanceTitle: 'Ko ratam izlīdzināt?',
   sameCount: 'Visi atver vienādu skaitu dāvanu',
   finishTogether: 'Visi pabeidz aptuveni vienā laikā',
@@ -86,8 +88,10 @@ export const lv: Text = {
   newGameHint:
     'Ievadi vārdus un dāvanas un sāc. Atiestatot vienmēr atgriezīsies tas, ko ievadi šeit.',
   startGame: 'Sākt',
+  save: 'Saglabāt',
+  savedStart: 'Saglabāts. Atiestatot atgriezīsies:',
   reset: 'Atiestatīt',
-  resetQuestion: 'Atgriezties pie vārdiem un dāvanām, ar kurām šī spēle sākās?',
+  resetQuestion: 'Atgriezties pie saglabātajiem vārdiem un dāvanām?',
   yes: 'Jā',
   no: 'Nē',
 };
