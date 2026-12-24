@@ -12,6 +12,8 @@ export const lv: Text = {
 
   sound: 'Skaņa',
   language: 'Valoda',
+  fullscreen: 'Pilnekrāns',
+  leaveFullscreen: 'Iziet no pilnekrāna',
   editGifts: 'Dāvanas',
   notSaved: 'Nav saglabāts. Pārlūka krātuve ir pilna vai izslēgta.',
 
@@ -72,7 +74,6 @@ export const lv: Text = {
   addSurprise: 'Pievienot',
   addPhoto: 'Pievienot foto',
   photoAdded: 'Foto pievienots',
-  addRealPhoto: 'Pievienot īstu foto',
   changePhoto: 'Mainīt foto',
   photoFailed: 'Šo foto neizdevās atvērt. Pamēģini JPG vai PNG.',
 

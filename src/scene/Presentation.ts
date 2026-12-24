@@ -1,10 +1,10 @@
 import * as THREE from 'three';
+import washingMachinePhoto from '../assets/samsung-washing-machine.webp';
 import type { PlayerColor, Reveal } from '../domain/types';
 import { colorTexture, createCanvas, softSpot } from './canvas';
 import { Confetti } from './Confetti';
 import { createGiftBox, type GiftBox } from './giftBox';
 import { GOLD, PALETTE } from './palette';
-import { WashingMachine } from './WashingMachine';
 
 const SHAKE_SECONDS = 1.1;
 const DOWN = -0.42;
@@ -23,6 +23,7 @@ export class Presentation extends THREE.Group {
   private confetti = new Confetti();
   private glow = createGlow();
   private box: GiftBox | null = null;
+  private washingMachine = createWashingMachine();
   private prize: THREE.Object3D | null = null;
   private reveal: Reveal | null = null;
   private age = 0;
@@ -111,25 +112,41 @@ export class Presentation extends THREE.Group {
     box.scale.setScalar(0.92 * (1 - rise * 0.9));
     box.visible = rise < 0.97;
     this.glow.scale.setScalar(1 + rise * 2.4);
-    this.prize!.scale.setScalar(rise * (this.prize instanceof WashingMachine ? 0.82 : 1));
+    this.prize!.scale.setScalar(rise);
     this.prize!.position.y = 0.25 * (1 - rise) + Math.sin(rise * Math.PI) * 0.35;
     this.prize!.rotation.y = (1 - rise) * -5 + Math.sin(seconds * 0.9) * 0.38;
-    if (this.prize instanceof WashingMachine) this.prize.update(seconds);
   }
 
   private takeLidOff() {
     this.lidIsOff = true;
-    this.prize = createPrize(this.reveal);
+    this.prize = this.createPrize(this.reveal);
     this.glow.visible = true;
     this.stage.add(this.prize);
     this.confetti.burst();
     this.onLidOff();
   }
+
+  private createPrize(reveal: Reveal | null): THREE.Object3D {
+    if (reveal?.photo) return createFramedPhoto(reveal.photo);
+    return reveal?.kind === 'washing-machine' ? this.washingMachine : createStar();
+  }
 }
 
-function createPrize(reveal: Reveal | null): THREE.Object3D {
-  if (reveal?.photo) return createFramedPhoto(reveal.photo);
-  return reveal?.kind === 'washing-machine' ? new WashingMachine() : createStar();
+/** The real machine, cut out of its product photo. Made early so that it is loaded in time. */
+function createWashingMachine() {
+  const map = new THREE.TextureLoader().load(washingMachinePhoto);
+  map.colorSpace = THREE.SRGBColorSpace;
+  const machine = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.07, 1.4),
+    new THREE.MeshBasicMaterial({
+      map,
+      transparent: true,
+      toneMapped: false,
+      side: THREE.DoubleSide,
+    }),
+  );
+  machine.position.y = 0.6;
+  return new THREE.Group().add(machine);
 }
 
 function createFramedPhoto(source: string) {
@@ -146,7 +163,7 @@ function createFramedPhoto(source: string) {
     );
     const photo = new THREE.Mesh(
       new THREE.PlaneGeometry(width, height),
-      new THREE.MeshBasicMaterial({ map: colorTexture(canvas) }),
+      new THREE.MeshBasicMaterial({ map: colorTexture(canvas), toneMapped: false }),
     );
     photo.position.z = 0.027;
     group.add(frame, photo);
