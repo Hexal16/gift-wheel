@@ -3,7 +3,7 @@ import { currentTurn, reduce } from './game';
 import { countOf, effectiveSize, newGift, newGifts } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
 import { newGame as createGame, WASHING_MACHINE } from './presets';
-import { SPIN_MS, turnsAt } from './spin';
+import { isFlick, spinMs, turnsAt, withinTurn } from './spin';
 import type { Game } from './types';
 
 const newGame = () => createGame(['Mamma', 'Gerda', 'Brother', 'Dad']);
@@ -63,17 +63,38 @@ describe('odds', () => {
 });
 
 describe('spin', () => {
-  it('always stops with the pointer on the chosen player', () => {
+  const flicks = [undefined, 0.4, -0.4, 2, -2, 9, -9];
+  it.each(flicks)('always stops with the pointer on the chosen player (flick %s)', (flick) => {
     let game = newGame();
     for (let turn = 0; turn < 23; turn++) {
       const slices = wheelSlices(game);
-      const spinning = spin(game);
+      const wheelChance = Math.random();
+      const spinning = reduce(game, { type: 'spin', wheelChance, giftChance: 0, now: 0, flick });
       const { fromTurns, toTurns, playerId } = spinning.turn!;
-      const pointer = (1 - (toTurns % 1)) % 1;
+      const pointer = withinTurn(1 - toTurns);
+      expect(playerId).toBe(sliceAt(slices, wheelChance).playerId);
+      expect(Math.sign(toTurns - fromTurns)).toBe(Math.sign(flick ?? 1));
       expect(sliceAt(slices, pointer).playerId).toBe(playerId);
-      expect(turnsAt(fromTurns, toTurns, SPIN_MS)).toBe(toTurns);
+      expect(turnsAt(spinning.turn!, spinMs(spinning.turn!))).toBe(toTurns);
       game = reduce(spinning, { type: 'finish-turn', now: 0 });
     }
+  });
+
+  it('goes further and faster after a harder flick', () => {
+    const flicked = (flick: number) =>
+      reduce(newGame(), { type: 'spin', wheelChance: 0.5, giftChance: 0, now: 0, flick }).turn!;
+    const speed = (flick: number) => turnsAt(flicked(flick), 100) - flicked(flick).fromTurns;
+    expect(speed(3)).toBeGreaterThan(speed(1.5));
+    expect(speed(1.5)).toBeGreaterThan(speed(0.5));
+    expect(spinMs(flicked(3))).toBeGreaterThan(spinMs(flicked(0.5)));
+    expect([isFlick(0.1), isFlick(-0.1), isFlick(-1)]).toEqual([false, false, true]);
+  });
+
+  it('stays where it was turned by hand, without counting a spin', () => {
+    const game = reduce(newGame(), { type: 'turn-wheel', turns: -0.25 });
+    expect(game.wheelTurns).toBe(0.75);
+    expect(game.turn).toBeNull();
+    expect(spin(game).turn!.fromTurns).toBe(0.75);
   });
 
   it('cannot be spun again while a turn is open', () => {

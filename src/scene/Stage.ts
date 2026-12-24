@@ -37,6 +37,7 @@ export class Stage {
   private frames = { count: 0, seconds: 0 };
   private turn: Turn | null = null;
   private restingTurns = 0;
+  private isHeld = false;
   private lastFrame = performance.now();
 
   constructor(canvas: HTMLCanvasElement) {
@@ -103,10 +104,18 @@ export class Stage {
 
   playTurn(turn: Turn) {
     this.turn = turn;
+    this.isHeld = false;
   }
 
   restAt(turns: number) {
     this.turn = null;
+    this.isHeld = false;
+    this.restingTurns = turns;
+  }
+
+  /** Follows the hand that is turning the wheel. */
+  holdAt(turns: number) {
+    this.isHeld = true;
     this.restingTurns = turns;
   }
 
@@ -128,9 +137,9 @@ export class Stage {
     this.adaptQuality(deltaSeconds);
 
     const turns = this.turn
-      ? turnsAt(this.turn.fromTurns, this.turn.toTurns, Date.now() - this.turn.startedAt)
+      ? turnsAt(this.turn, Date.now() - this.turn.startedAt)
       : this.restingTurns;
-    this.wheel.setTurns(turns, this.turn ? deltaSeconds : 0);
+    this.wheel.setTurns(turns, this.turn || this.isHeld ? deltaSeconds : 0);
     this.wheel.update(seconds, deltaSeconds);
     this.backdrop.update(deltaSeconds, seconds);
     this.presentation.update(seconds, deltaSeconds);

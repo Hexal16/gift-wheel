@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { sounds, unlockSound } from '../audio/sounds';
 import { currentTurn } from '../domain/game';
 import { wheelSlices } from '../domain/odds';
-import { SPIN_MS } from '../domain/spin';
+import { spinMs } from '../domain/spin';
 import type { Player } from '../domain/types';
 import { useText } from '../i18n/language';
 import { useGame } from '../storage/useGame';
@@ -43,7 +43,7 @@ export function App() {
 
   useEffect(() => {
     if (phase !== 'spinning' || !turn) return;
-    const untilRoll = turn.startedAt + SPIN_MS - DRUM_ROLL_SECONDS * 1000 - Date.now();
+    const untilRoll = turn.startedAt + spinMs(turn) - DRUM_ROLL_SECONDS * 1000 - Date.now();
     if (untilRoll < 0) return;
     const timer = setTimeout(() => sounds.drumRoll(DRUM_ROLL_SECONDS), untilRoll);
     return () => clearTimeout(timer);
@@ -53,7 +53,7 @@ export function App() {
     if (everythingOpened) sounds.finale();
   }, [everythingOpened]);
 
-  const spin = () => {
+  const spin = (flick?: number) => {
     unlockSound();
     sounds.spinStart();
     dispatch({
@@ -61,7 +61,13 @@ export function App() {
       wheelChance: randomFraction(),
       giftChance: randomFraction(),
       now: Date.now(),
+      flick,
     });
+  };
+
+  const turnByHand = (turns: number, flick?: number) => {
+    dispatch({ type: 'turn-wheel', turns });
+    if (flick !== undefined) spin(flick);
   };
 
   const pile = (player: Player) => (
@@ -77,7 +83,12 @@ export function App() {
 
   return (
     <>
-      <SceneCanvas game={game} phase={phase} finished={everythingOpened} />
+      <SceneCanvas
+        game={game}
+        phase={phase}
+        finished={everythingOpened}
+        onTurnedByHand={turnByHand}
+      />
       <main className={isCrowded ? 'table crowded' : 'table'} inert={phase === 'won'}>
         <Header saved={saved} disabled={phase !== 'ready'} onEdit={() => setEditing('all')} />
         {phase === 'ready' && lastSpin && lastWinner && (
@@ -95,7 +106,7 @@ export function App() {
             id="spin"
             className="spin"
             disabled={phase !== 'ready' || slices.length === 0}
-            onClick={spin}
+            onClick={() => spin()}
           >
             {everythingOpened ? text.theEnd : text.spin}
           </button>

@@ -1,7 +1,7 @@
 import { effectiveSize, pickGift, withReveal, withSizeCount, withTotal } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
 import { COLOR_ORDER, newPlayer, STARTING_TURNS } from './presets';
-import { landingTurns } from './spin';
+import { landingTurns, withinTurn } from './spin';
 import type {
   Balance,
   Game,
@@ -16,7 +16,8 @@ import type {
 export const MAX_PLAYERS = 8;
 
 export type Action =
-  | { type: 'spin'; wheelChance: number; giftChance: number; now: number }
+  | { type: 'spin'; wheelChance: number; giftChance: number; now: number; flick?: number }
+  | { type: 'turn-wheel'; turns: number }
   | { type: 'unwrap' }
   | { type: 'choose-gift'; giftId: string }
   | { type: 'finish-turn'; now: number }
@@ -39,6 +40,8 @@ export function reduce(game: Game, action: Action): Game {
   switch (action.type) {
     case 'spin':
       return spin(game, action);
+    case 'turn-wheel':
+      return game.turn ? game : { ...game, wheelTurns: withinTurn(action.turns) };
     case 'unwrap':
       return game.turn ? { ...game, turn: { ...game.turn, unwrapped: true } } : game;
     case 'choose-gift':
@@ -116,16 +119,17 @@ function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
 
   const slice = sliceAt(slices, action.wheelChance);
   const player = game.players.find((candidate) => candidate.id === slice.playerId)!;
-  const toTurns = landingTurns(game.wheelTurns, action.wheelChance, slice);
+  const toTurns = landingTurns(game.wheelTurns, action.wheelChance, slice, action.flick);
   return {
     ...game,
-    wheelTurns: toTurns % 1,
+    wheelTurns: withinTurn(toTurns),
     turn: {
       playerId: player.id,
       giftId: pickGift(player, action.giftChance).id,
       startedAt: action.now,
       fromTurns: game.wheelTurns,
       toTurns,
+      flick: action.flick,
       unwrapped: false,
     },
   };
