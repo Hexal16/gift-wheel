@@ -40,7 +40,7 @@ export const lv: Text = {
 
   panelTitle: 'Dāvanas un spēlētāji',
   done: 'Gatavs',
-  savedHint: 'Viss tiek saglabāts uzreiz. Skaitļus vari mainīt jebkurā brīdī.',
+  savedHint: 'Izmaiņas saglabājas uzreiz un attiecas uz šo spēli. Atiestatot tās pazūd.',
   addPerson: 'Pievienot spēlētāju',
   removePerson: 'Noņemt šo spēlētāju',
   removeQuestion: (name) => `Noņemt spēlētāju ${name} un visas viņa dāvanas?`,
@@ -81,12 +81,13 @@ export const lv: Text = {
   sameCount: 'Visi atver vienādu skaitu dāvanu',
   finishTogether: 'Visi pabeidz aptuveni vienā laikā',
 
-  reset: 'Atgriezties sākumā',
-  resetQuestion: 'Aizvērt visas dāvanas un atjaunot sākuma vārdus un dāvanu skaitu?',
-  newGame: 'Jauna spēle ar parauga vārdiem',
-  newGameQuestion: 'Aizstāt jūsu vārdus un dāvanas ar paraugu?',
-  bringBack: 'Atgriezt iepriekšējo spēli',
-  bringBackQuestion: 'Apmainīt šo spēli pret iepriekšējo?',
+  newGame: 'Jauna spēle',
+  newGameQuestion: 'Beigt šo spēli un sagatavot jaunu?',
+  newGameHint:
+    'Ievadi vārdus un dāvanas un sāc. Atiestatot vienmēr atgriezīsies tas, ko ievadi šeit.',
+  startGame: 'Sākt',
+  reset: 'Atiestatīt',
+  resetQuestion: 'Atgriezties pie vārdiem un dāvanām, ar kurām šī spēle sākās?',
   yes: 'Jā',
   no: 'Nē',
 };

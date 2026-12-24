@@ -31,7 +31,9 @@ export type Action =
   | { type: 'remove-reveal'; playerId: string; giftId: string }
   | { type: 'set-reveal-photo'; playerId: string; giftId: string; photo: string }
   | { type: 'set-balance'; balance: Balance }
-  | { type: 'load'; game: Game };
+  | { type: 'new-game' }
+  | { type: 'start-game' }
+  | { type: 'reset' };
 
 export function reduce(game: Game, action: Action): Game {
   switch (action.type) {
@@ -85,8 +87,12 @@ export function reduce(game: Game, action: Action): Game {
       );
     case 'set-balance':
       return { ...game, balance: action.balance };
-    case 'load':
-      return action.game;
+    case 'new-game':
+      return { ...backToStart(game), start: undefined };
+    case 'start-game':
+      return { ...game, start: game.players };
+    case 'reset':
+      return canReset(game) ? backToStart(game) : game;
   }
 }
 
@@ -97,17 +103,11 @@ export function currentTurn(game: Game) {
   return game.turn && player && gift ? { ...game.turn, player, gift } : null;
 }
 
-/** The same family before the first spin, with every gift closed again. */
-export function resetToBeginning(game: Game): Game {
-  const players = game.beginning ?? game.opened.reduce(returnGift, game).players;
-  return {
-    ...game,
-    players,
-    opened: [],
-    turn: null,
-    wheelTurns: STARTING_TURNS,
-    beginning: undefined,
-  };
+export const canReset = (game: Game) => game.start !== undefined || game.opened.length > 0;
+
+function backToStart(game: Game): Game {
+  const start = game.start ?? game.opened.reduce(returnGift, game).players;
+  return { ...game, players: start, start, opened: [], turn: null, wheelTurns: STARTING_TURNS };
 }
 
 function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
@@ -119,7 +119,6 @@ function spin(game: Game, action: Extract<Action, { type: 'spin' }>): Game {
   const toTurns = landingTurns(game.wheelTurns, action.wheelChance, slice);
   return {
     ...game,
-    beginning: game.opened.length === 0 ? game.players : game.beginning,
     wheelTurns: toTurns % 1,
     turn: {
       playerId: player.id,
@@ -141,7 +140,12 @@ function finishTurn(game: Game, now: number): Game {
   const afterOpening = updateGifts(game, player.id, (gifts) =>
     gifts.filter((candidate) => candidate.id !== gift.id),
   );
-  return { ...afterOpening, opened: [...game.opened, entry], turn: null };
+  return {
+    ...afterOpening,
+    opened: [...game.opened, entry],
+    turn: null,
+    start: game.start ?? game.players,
+  };
 }
 
 function putBack(game: Game, giftId: string): Game {

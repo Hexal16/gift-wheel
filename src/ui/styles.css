@@ -285,6 +285,30 @@ button:disabled {
   }
 }
 
+/* New game and reset */
+
+.game-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 10px;
+}
+
+.game-controls > button {
+  flex: 1;
+  min-height: 52px;
+  background: var(--cranberry);
+  color: #fff;
+  text-decoration: none;
+}
+
+.game-controls .confirm {
+  flex: 1 0 100%;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--snow);
+}
+
 /* The winner */
 
 .winner {
