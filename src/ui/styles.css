@@ -308,13 +308,6 @@ button:disabled {
   text-decoration: none;
 }
 
-.undo .confirm {
-  max-width: min(400px, 100vw - 24px);
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--snow);
-}
-
 /* New game, save and reset */
 
 .game-controls {
@@ -333,11 +326,24 @@ button:disabled {
   text-decoration: none;
 }
 
-.game-controls .confirm {
-  flex: 1 0 100%;
-  padding: 12px;
-  border-radius: 14px;
+.confirm {
+  width: min(360px, 100vw - 32px);
+  padding: 22px;
+  border: 0;
+  border-radius: 18px;
   background: var(--snow);
+  color: var(--ink);
+}
+
+.confirm p {
+  margin: 0 0 18px;
+  font-size: 20px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.confirm button {
+  min-height: 52px;
 }
 
 .saved {
@@ -442,7 +448,8 @@ button:disabled {
   overscroll-behavior: contain;
 }
 
-.panel::backdrop {
+.panel::backdrop,
+.confirm::backdrop {
   background: rgb(50 0 12 / 55%);
 }
 
@@ -565,7 +572,6 @@ small {
 
 .row,
 .surprise,
-.confirm,
 .opened li {
   display: flex;
   align-items: center;
@@ -591,8 +597,7 @@ small {
 }
 
 .surprise span,
-.opened li span,
-.confirm span {
+.opened li span {
   flex: 1;
   font-weight: 600;
 }

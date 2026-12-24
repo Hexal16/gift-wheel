@@ -43,7 +43,7 @@ export const lv: Text = {
   panelTitle: 'Dāvanas un spēlētāji',
   done: 'Gatavs',
   savedHint:
-    'Izmaiņas attiecas uz šo spēli. Lai tās paliktu arī pēc atiestatīšanas, spied Saglabāt.',
+    'Izmaiņas attiecas uz šo spēli. Saglabā, lai atiestatot atgrieztos tieši šeit redzamie skaitļi.',
   addPerson: 'Pievienot spēlētāju',
   removePerson: 'Noņemt šo spēlētāju',
   removeQuestion: (name) => `Noņemt spēlētāju ${name} un visas viņa dāvanas?`,

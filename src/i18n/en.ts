@@ -45,7 +45,8 @@ export const en = {
 
   panelTitle: 'Gifts and players',
   done: 'Done',
-  savedHint: 'Changes count for this game. Tap Save if Reset should keep them too.',
+  savedHint:
+    'Changes count for this game. Save makes Reset go back to exactly the numbers shown here.',
   addPerson: 'Add a person',
   removePerson: 'Remove this person',
   removeQuestion: (name: string) => `Remove ${name} and all their gifts?`,
