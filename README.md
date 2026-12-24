@@ -1,5 +1,7 @@
 # Gift wheel
 
+## [▶ Play the gift wheel](https://hexal16.github.io/gift-wheel/)
+
 A 3D Christmas wheel that decides who opens the next gift.
 
 ## Run it
@@ -8,8 +10,6 @@ A 3D Christmas wheel that decides who opens the next gift.
 npm install
 npm run dev
 ```
-
-Play it at <https://hexal16.github.io/gift-wheel/>.
 
 `npm test` checks the game rules. `npm run build` writes the finished app to `dist`.
 `npm run deploy` publishes it to GitHub Pages through the `gh-pages` branch.
