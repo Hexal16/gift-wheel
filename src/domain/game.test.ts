@@ -149,15 +149,15 @@ describe('new game and reset', () => {
     expect(game.players[1].waiting).toHaveLength(9);
   });
 
-  it('saves changes made during a game, counting the gifts already opened', () => {
+  it('saves exactly the numbers shown, even when gifts are already opened', () => {
     let game = playTurn(playTurn(start()));
-    const playerId = game.players[2].id;
-    const left = game.players[2].waiting.length;
-    game = reduce(game, { type: 'set-total', playerId, total: left + 2 });
+    for (const { id: playerId } of game.players) {
+      game = reduce(game, { type: 'set-total', playerId, total: 1 });
+    }
     game = reduce(game, { type: 'save-start' });
     expect(game.opened).toHaveLength(2);
     game = reduce(playTurn(game), { type: 'reset' });
-    expect(game.players.map((player) => player.waiting.length)).toEqual([8, 5, 7, 5]);
+    expect(game.players.map((player) => player.waiting.length)).toEqual([1, 1, 1, 1]);
   });
 
   it('removes any spin and restores the gift and the chances', () => {

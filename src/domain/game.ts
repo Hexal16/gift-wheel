@@ -90,7 +90,7 @@ export function reduce(game: Game, action: Action): Game {
     case 'new-game':
       return { ...backToStart(game), start: undefined };
     case 'save-start':
-      return { ...game, start: withAllGiftsClosed(game) };
+      return { ...game, start: game.players };
     case 'reset':
       return canReset(game) ? backToStart(game) : game;
   }
