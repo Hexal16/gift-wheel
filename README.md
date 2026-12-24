@@ -30,7 +30,8 @@ Raise `version` in `package.json` for every release. The app shows it at the bot
 
 A slice is exactly as wide as that person's chance. It shrinks for every gift someone is ahead of the
 person furthest behind, and shrinks sharply for whoever was picked last. When only one person is still waiting
-for their gift in a round, they get at least 70% of the wheel. The numbers are at the top of
+for their gift in a round, they get at least 70% of the wheel.
+A slice also grows for someone with many more gifts left than the others, which can outweigh all of that. The numbers are at the top of
 `src/domain/odds.ts`.
 
 The result is chosen and saved the moment the wheel starts, so a refresh cannot change it. The wheel can

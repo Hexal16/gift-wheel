@@ -7,6 +7,13 @@ import { isFlick, spinMs, turnsAt, withinTurn } from './spin';
 import type { Game } from './types';
 
 const newGame = () => createGame(['Mamma', 'Gerda', 'Brother', 'Dad']);
+const withGifts = (...left: number[]) => {
+  const game = newGame();
+  return game.players.reduce(
+    (next, { id: playerId }, i) => reduce(next, { type: 'set-total', playerId, total: left[i] }),
+    game,
+  );
+};
 const spin = (game: Game, wheelChance = Math.random(), giftChance = Math.random()) =>
   reduce(game, { type: 'spin', wheelChance, giftChance, now: 0 });
 const playTurn = (game: Game, wheelChance?: number) =>
@@ -16,11 +23,13 @@ const share = (game: Game, playerId: string) =>
 
 describe('odds', () => {
   it('starts equal and fills the whole wheel', () => {
-    expect(wheelSlices(newGame()).map((slice) => slice.share)).toEqual([0.25, 0.25, 0.25, 0.25]);
+    expect(wheelSlices(withGifts(5, 5, 5, 5)).map((slice) => slice.share)).toEqual([
+      0.25, 0.25, 0.25, 0.25,
+    ]);
   });
 
   it('drops dramatically for whoever was just picked', () => {
-    const game = playTurn(newGame(), 0.1);
+    const game = playTurn(withGifts(5, 5, 5, 5), 0.1);
     expect(share(game, game.players[0].id)).toBeLessThan(0.03);
   });
 
@@ -30,7 +39,7 @@ describe('odds', () => {
       expect(playerId).toBe(game.players[index].id);
       return playTurn(game, start + share / 2);
     };
-    const twoWaiting = opens(opens(newGame(), 0), 1);
+    const twoWaiting = opens(opens(withGifts(5, 5, 5, 5), 0), 1);
     const [, , third, fourth] = twoWaiting.players;
     expect(share(twoWaiting, third.id)).toBeCloseTo(share(twoWaiting, fourth.id));
 
@@ -40,6 +49,14 @@ describe('odds', () => {
 
     const everyoneLevel = opens(oneWaiting, 3);
     expect(share(everyoneLevel, fourth.id)).toBeLessThan(0.1);
+  });
+
+  it('gives a bigger slice to whoever has many more gifts left', () => {
+    const shareOfFirst = (...left: number[]) => wheelSlices(withGifts(...left))[0].share;
+    expect(shareOfFirst(6, 5, 5, 5)).toBe(0.25);
+    expect(shareOfFirst(7, 5, 5, 5)).toBeGreaterThan(0.3);
+    expect(shareOfFirst(8, 5, 5, 5)).toBeGreaterThan(0.4);
+    expect(shareOfFirst(20, 1, 1, 1)).toBeLessThan(0.85);
   });
 
   it('keeps the number of opened gifts close together', () => {
