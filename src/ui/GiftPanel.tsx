@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { sounds } from '../audio/sounds';
-import { MAX_PLAYERS, resetToBeginning } from '../domain/game';
-import { newGame } from '../domain/presets';
+import { canReset, MAX_PLAYERS } from '../domain/game';
 import type { Game } from '../domain/types';
 import { useText } from '../i18n/language';
-import { keepReplacedGame, loadReplacedGame } from '../storage/gameStorage';
 import type { Dispatch } from '../storage/useGame';
 import { ConfirmButton } from './ConfirmButton';
 import { OpenedList } from './OpenedList';
@@ -20,29 +18,48 @@ interface Props {
 export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
   const text = useText();
   const dialog = useRef<HTMLDialogElement>(null);
-  const [replaced, setReplaced] = useState(loadReplacedGame);
+  const [preparing, setPreparing] = useState(false);
 
   useEffect(() => {
     dialog.current!.showModal();
     document.getElementById(`player-${focus}`)?.scrollIntoView({ block: 'start' });
   }, []);
 
-  const replaceGame = (next: Game) => {
-    keepReplacedGame(game);
-    setReplaced(game);
-    dispatch({ type: 'load', game: next });
+  const prepareNewGame = () => {
+    dispatch({ type: 'new-game' });
+    setPreparing(true);
+    dialog.current!.scrollTop = 0;
   };
-  const freshGame = (): Game => ({ ...newGame(text.defaultNames), balance: game.balance });
+  const reset = () => {
+    dispatch({ type: 'reset' });
+    dialog.current!.close();
+  };
+  const close = () => {
+    if (preparing) dispatch({ type: 'start-game' });
+    onClose();
+  };
 
   return (
-    <dialog ref={dialog} className="panel" onClose={onClose} onClick={() => sounds.tap()}>
+    <dialog ref={dialog} className="panel" onClose={close} onClick={() => sounds.tap()}>
       <header>
-        <h2>{text.panelTitle}</h2>
+        <h2>{preparing ? text.newGame : text.panelTitle}</h2>
         <button id="done" className="primary" onClick={() => dialog.current!.close()}>
-          {text.done}
+          {preparing ? text.startGame : text.done}
         </button>
       </header>
-      <p className="hint">{text.savedHint}</p>
+      {!preparing && (
+        <div className="game-controls">
+          <ConfirmButton
+            label={text.newGame}
+            question={text.newGameQuestion}
+            onConfirm={prepareNewGame}
+          />
+          {canReset(game) && (
+            <ConfirmButton label={text.reset} question={text.resetQuestion} onConfirm={reset} />
+          )}
+        </div>
+      )}
+      <p className="hint">{preparing ? text.newGameHint : text.savedHint}</p>
 
       {game.players.map((player) => (
         <PlayerEditor
@@ -87,28 +104,6 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
           {text.finishTogether}
         </label>
       </fieldset>
-
-      <footer>
-        {game.opened.length > 0 && (
-          <ConfirmButton
-            label={text.reset}
-            question={text.resetQuestion}
-            onConfirm={() => replaceGame(resetToBeginning(game))}
-          />
-        )}
-        <ConfirmButton
-          label={text.newGame}
-          question={text.newGameQuestion}
-          onConfirm={() => replaceGame(freshGame())}
-        />
-        {replaced && (
-          <ConfirmButton
-            label={text.bringBack}
-            question={text.bringBackQuestion}
-            onConfirm={() => replaceGame(replaced)}
-          />
-        )}
-      </footer>
     </dialog>
   );
 }

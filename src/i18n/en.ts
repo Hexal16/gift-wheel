@@ -43,7 +43,7 @@ export const en = {
 
   panelTitle: 'Gifts and players',
   done: 'Done',
-  savedHint: 'Every change is saved right away. Change numbers whenever you like.',
+  savedHint: 'Changes here are saved right away and count for this game. Reset undoes them.',
   addPerson: 'Add a person',
   removePerson: 'Remove this person',
   removeQuestion: (name: string) => `Remove ${name} and all their gifts?`,
@@ -84,12 +84,13 @@ export const en = {
   sameCount: 'Everyone opens the same number of gifts',
   finishTogether: 'Everyone finishes around the same time',
 
-  reset: 'Back to the beginning',
-  resetQuestion: 'Close every gift and go back to the names and gifts you started with?',
-  newGame: 'New game with example names',
-  newGameQuestion: 'Replace your names and gifts with the examples?',
-  bringBack: 'Bring back the previous game',
-  bringBackQuestion: 'Swap this game for the previous one?',
+  newGame: 'New game',
+  newGameQuestion: 'End this game and set up a new one?',
+  newGameHint:
+    'Put in the names and gifts, then start. Reset always brings back what you enter here.',
+  startGame: 'Start',
+  reset: 'Reset',
+  resetQuestion: 'Go back to the names and gifts this game started with?',
   yes: 'Yes',
   no: 'No',
 };

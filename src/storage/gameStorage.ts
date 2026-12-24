@@ -1,8 +1,9 @@
-import type { Game } from '../domain/types';
+import type { Game, Player } from '../domain/types';
+
+type SavedGame = Game & { beginning?: Player[] };
 
 const GAME_KEY = 'gift-wheel/game';
 const BACKUP_KEY = 'gift-wheel/backup';
-const REPLACED_KEY = 'gift-wheel/replaced';
 
 /** Returns false when the browser refused to save, for example because storage is full. */
 export function saveGame(game: Game): boolean {
@@ -14,13 +15,6 @@ export function saveGame(game: Game): boolean {
 }
 
 export const loadGame = () => read(GAME_KEY) ?? read(BACKUP_KEY);
-
-/** Keeps the game that "Start over" replaces, so it can be brought back. */
-export function keepReplacedGame(game: Game) {
-  write(REPLACED_KEY, JSON.stringify(game));
-}
-
-export const loadReplacedGame = () => read(REPLACED_KEY);
 
 export function onSavedElsewhere(listener: (game: Game) => void) {
   const handle = (event: StorageEvent) => {
@@ -59,13 +53,17 @@ function write(key: string, value: string) {
   }
 }
 
+/** Older versions noted the start at the first spin, even when that spin was not counted. */
+function upgrade({ beginning, ...game }: SavedGame): Game {
+  return beginning && game.opened.length > 0 ? { ...game, start: beginning } : game;
+}
+
 function parse(json: string | null): Game | null {
   if (!json) return null;
   try {
-    const game = JSON.parse(json) as Game;
-    return game.version === 1 && Array.isArray(game.players) && Array.isArray(game.opened)
-      ? game
-      : null;
+    const game = JSON.parse(json) as SavedGame;
+    const isGame = game.version === 1 && Array.isArray(game.players) && Array.isArray(game.opened);
+    return isGame ? upgrade(game) : null;
   } catch {
     return null;
   }

@@ -59,3 +59,14 @@ it('reports when the game itself could not be saved', () => {
   capacity = 0;
   expect(saveGame(first)).toBe(false);
 });
+
+it('keeps the start of a game that an older version saved', () => {
+  const [anna] = first.players;
+  const opened = [{ gift: anna.waiting[0], playerId: anna.id, size: null, openedAt: 1 }];
+  const save = (game: object) => items.set('gift-wheel/game', JSON.stringify(game));
+
+  save({ ...second, opened, beginning: first.players });
+  expect(loadGame()).toEqual({ ...second, opened, start: first.players });
+  save({ ...second, beginning: first.players });
+  expect(loadGame()).toEqual(second);
+});
