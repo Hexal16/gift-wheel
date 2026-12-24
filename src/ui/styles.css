@@ -173,6 +173,9 @@ button:disabled {
   position: relative;
   width: min(106vw, var(--wheel-room, 100dvh - 330px));
   aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: grab;
 }
 
 .spin {
@@ -188,6 +191,10 @@ button:disabled {
   color: #fff;
   font: 400 clamp(20px, 4.6vmin, 46px) / 1 var(--display);
   text-shadow: 0 2px 5px rgb(60 0 10 / 60%);
+}
+
+.wheel:active {
+  cursor: grabbing;
 }
 
 .spin:disabled {

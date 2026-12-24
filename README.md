@@ -33,4 +33,5 @@ person furthest behind, and shrinks sharply for whoever was picked last. When on
 for their gift in a round, they get at least 70% of the wheel. The numbers are at the top of
 `src/domain/odds.ts`.
 
-The result is chosen and saved the moment the wheel starts, so a refresh cannot change it.
+The result is chosen and saved the moment the wheel starts, so a refresh cannot change it. The wheel can
+also be flicked by hand: the flick sets the direction, speed and length of the spin, never the winner.

@@ -7,6 +7,7 @@ import { Stage } from '../scene/Stage';
 import { useText } from '../i18n/language';
 import type { FaceSlice } from '../scene/wheelFace';
 import type { Phase } from './useTurnPhase';
+import { useWheelDrag } from './useWheelDrag';
 
 const FINALE_TURNS = 0.5;
 
@@ -22,10 +23,11 @@ interface Props {
   game: Game;
   phase: Phase;
   finished: boolean;
+  onTurnedByHand: (turns: number, flick?: number) => void;
 }
 
 /** Keeps the 3D stage in step with the game. */
-export function SceneCanvas({ game, phase, finished }: Props) {
+export function SceneCanvas({ game, phase, finished, onTurnedByHand }: Props) {
   const { merryChristmas } = useText();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [stage, setStage] = useState<Stage | null>(null);
@@ -65,6 +67,13 @@ export function SceneCanvas({ game, phase, finished }: Props) {
     if (turn) stage?.playTurn(turn);
     else stage?.restAt(finished ? FINALE_TURNS : game.wheelTurns);
   }, [stage, finished, turn, game.wheelTurns]);
+
+  useWheelDrag({
+    enabled: stage !== null && phase === 'ready' && !finished,
+    wheelTurns: game.wheelTurns,
+    onDrag: (turns) => stage?.holdAt(turns),
+    onRelease: onTurnedByHand,
+  });
 
   useEffect(() => {
     if (!stage) return;

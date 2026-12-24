@@ -35,6 +35,8 @@ export interface Turn {
   startedAt: number;
   fromTurns: number;
   toTurns: number;
+  /** Signed speed of the flick that started it, in turns per second. Missing for the button. */
+  flick?: number;
   unwrapped: boolean;
 }
 
