@@ -93,6 +93,7 @@ export const lv: Text = {
   savedStart: 'Saglabāts. Atiestatot atgriezīsies:',
   reset: 'Atiestatīt',
   resetQuestion: 'Atgriezties pie saglabātajiem vārdiem un dāvanām?',
+  version: 'Versija',
   yes: 'Jā',
   no: 'Nē',
 };

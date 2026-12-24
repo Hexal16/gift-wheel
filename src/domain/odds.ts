@@ -10,6 +10,7 @@ const PER_EXTRA_GIFT = 0.45;
 const JUST_PICKED = 0.12;
 const PICKED_BEFORE_THAT = 0.6;
 const SMALLEST_WEIGHT = 0.04;
+const LAST_IN_ROUND = 0.7;
 
 /** Slices of the wheel, as fractions of a full circle. Their width is the real chance to win. */
 export function wheelSlices(game: Game): Slice[] {
@@ -28,10 +29,15 @@ export function wheelSlices(game: Game): Slice[] {
   const heaviest = Math.max(...weights);
   const visible = weights.map((weight) => Math.max(weight / heaviest, SMALLEST_WEIGHT));
   const total = visible.reduce((sum, weight) => sum + weight, 0);
+  const shares = favorLastInRound(
+    game,
+    players,
+    visible.map((weight) => weight / total),
+  );
 
   let start = 0;
   return players.map((player, i) => {
-    const share = visible[i] / total;
+    const share = shares[i];
     const slice = { playerId: player.id, start, share };
     start += share;
     return slice;
@@ -40,6 +46,18 @@ export function wheelSlices(game: Game): Slice[] {
 
 export function sliceAt(slices: Slice[], point: number): Slice {
   return slices.find((slice) => point < slice.start + slice.share) ?? slices[slices.length - 1];
+}
+
+/** When everyone else has had their gift this round, the one still waiting gets most of the wheel. */
+function favorLastInRound(game: Game, players: Player[], shares: number[]): number[] {
+  if (game.balance !== 'same-count') return shares;
+  const waiting = giftsAhead(game, players).flatMap((ahead, i) => (ahead === 0 ? [i] : []));
+  const [last] = waiting;
+  const wasJustPicked = players[last]?.id === game.opened.at(-1)?.playerId;
+  if (waiting.length !== 1 || wasJustPicked || shares[last] >= LAST_IN_ROUND) return shares;
+
+  const shrink = (1 - LAST_IN_ROUND) / (1 - shares[last]);
+  return shares.map((share, i) => (i === last ? LAST_IN_ROUND : share * shrink));
 }
 
 /** How many gifts each player is ahead of the player who is furthest behind. */

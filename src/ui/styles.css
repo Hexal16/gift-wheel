@@ -645,6 +645,12 @@ small {
   background: var(--snow);
 }
 
+.version {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+}
+
 .balance legend {
   float: left;
   width: 100%;

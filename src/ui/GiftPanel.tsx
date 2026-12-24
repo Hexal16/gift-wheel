@@ -4,6 +4,7 @@ import { canReset, MAX_PLAYERS } from '../domain/game';
 import type { Game, Player } from '../domain/types';
 import { useText } from '../i18n/language';
 import type { Dispatch } from '../storage/useGame';
+import { version } from '../../package.json';
 import { ConfirmButton } from './ConfirmButton';
 import { OpenedList } from './OpenedList';
 import { PlayerEditor } from './PlayerEditor';
@@ -118,6 +119,9 @@ export function GiftPanel({ game, focus, dispatch, onClose }: Props) {
           {text.finishTogether}
         </label>
       </fieldset>
+      <p className="version">
+        {text.version} {version}
+      </p>
     </dialog>
   );
 }
