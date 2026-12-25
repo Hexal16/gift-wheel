@@ -60,13 +60,18 @@ export function withSizeCount(gifts: Gift[], size: GiftSize, count: number): Gif
   return result;
 }
 
-/** Turns one of the counted gifts into a surprise, so the total stays right. */
+/** Puts a surprise on a gift that is already counted, so the number of gifts never changes. */
 export function withReveal(gifts: Gift[], reveal: Reveal, size: GiftSize): Gift[] {
-  const plain = (wanted: GiftSize | null) =>
-    gifts.findIndex((gift) => gift.size === wanted && !gift.reveal);
-  const index = plain(size) >= 0 ? plain(size) : plain(null);
-  if (index < 0) return [...gifts, newGift(size, reveal)];
-  return gifts.map((gift, i) => (i === index ? { ...gift, size, reveal } : gift));
+  const target = giftForReveal(gifts, size);
+  return gifts.map((gift) => (gift === target ? { ...gift, size, reveal } : gift));
+}
+
+export const sizesForReveal = (gifts: Gift[]) =>
+  SIZES.filter((size) => giftForReveal(gifts, size) !== undefined);
+
+function giftForReveal(gifts: Gift[], size: GiftSize) {
+  const plain = gifts.filter((gift) => !gift.reveal);
+  return plain.find((gift) => gift.size === size) ?? plain.find((gift) => gift.size === null);
 }
 
 const clampCount = (count: number) => Math.min(MAX_GIFTS, Math.max(0, count));

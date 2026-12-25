@@ -33,6 +33,10 @@ export const lv: Text = {
     big: 'Atver LIELO dāvanu!',
   },
   openAny: 'Izvēlies dāvanu un atver to',
+  leftAfterThis: (count) =>
+    count === 0
+      ? 'Šī ir pēdējā!'
+      : `Pēc šīs vēl ${count} ${isSingular(count) ? 'dāvana' : 'dāvanas'}`,
   whichGift: 'Kura dāvana tā ir?',
   sizeChoice: { small: 'maza', medium: 'vidēja', big: 'lielā' },
   anySize: 'jebkura',
@@ -65,13 +69,17 @@ export const lv: Text = {
   hide: 'Paslēpt',
   remove: 'Noņemt',
   revealHint: 'Rats parāda aizvērtu dāvanu. Pieskaries tai, un tā atveras uz ekrāna.',
-  surpriseSize: 'Šis pārsteigums ir',
+  countStays: (count) =>
+    `Pārsteigumu pieliek dāvanai, kas jau ir saskaitīta. Dāvanu skaits nemainās: ${count}.`,
+  noGiftForSurprise: 'Nav dāvanas, kurai pielikt pārsteigumu. Vispirms pievieno to ar +.',
+  removeSurprise: 'Noņemt pārsteigumu',
+  surpriseSize: 'Kurai dāvanai pielikt pārsteigumu?',
   sized: { small: 'maza dāvana', medium: 'vidēja dāvana', big: 'lielā dāvana' },
   gift: 'dāvana',
-  addWashingMachine: 'Pievienot Samsung veļas mašīnu',
-  ownSurprise: 'Vai savs pārsteigums',
+  addWashingMachine: 'Tā ir Samsung veļas mašīna',
+  ownSurprise: 'Vai cits pārsteigums',
   whatIsInside: 'Kas ir iekšā?',
-  addSurprise: 'Pievienot',
+  addSurprise: 'Pielikt dāvanai',
   addPhoto: 'Pievienot foto',
   photoAdded: 'Foto pievienots',
   changePhoto: 'Mainīt foto',
