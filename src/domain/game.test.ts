@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { currentTurn, reduce } from './game';
-import { countOf, effectiveSize, newGift, newGifts } from './gifts';
+import { countOf, effectiveSize, newGift, newGifts, sizesForReveal, withReveal } from './gifts';
 import { sliceAt, wheelSlices } from './odds';
 import { newGame as createGame, WASHING_MACHINE } from './presets';
 import { isFlick, spinMs, turnsAt, withinTurn } from './spin';
@@ -162,6 +162,16 @@ describe('gifts', () => {
     expect(last.reveal).toEqual({ ...WASHING_MACHINE, photo });
     game = reduce(game, { type: 'put-back', giftId: last.id });
     expect(game.players[0].waiting).toEqual([last]);
+  });
+
+  it('never adds a gift for a surprise, even when every gift has one', () => {
+    let gifts = newGifts(2, 'small');
+    expect(sizesForReveal(gifts)).toEqual(['small']);
+    expect(withReveal(gifts, WASHING_MACHINE, 'big')).toEqual(gifts);
+    for (let i = 0; i < 3; i++) gifts = withReveal(gifts, WASHING_MACHINE, 'small');
+    expect(gifts).toHaveLength(2);
+    expect(gifts.every((gift) => gift.reveal)).toBe(true);
+    expect(sizesForReveal(gifts)).toEqual([]);
   });
 });
 

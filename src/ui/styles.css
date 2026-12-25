@@ -386,6 +386,20 @@ button:disabled {
   font-weight: 650;
 }
 
+.winner-title .left-after {
+  font-size: clamp(17px, 2.8vmin, 26px);
+}
+
+@media (min-aspect-ratio: 4 / 3) {
+  .winner-title .left-after {
+    position: absolute;
+    top: 45%;
+    left: 9%;
+    max-width: 11ch;
+    font-size: clamp(22px, 4vmin, 40px);
+  }
+}
+
 .unwrap {
   position: absolute;
   inset: 22% 0 14%;
@@ -478,6 +492,13 @@ button:disabled {
 .hint {
   margin: 4px 0 10px;
   font-size: 15px;
+}
+
+.note {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #d9f0e2;
+  font-weight: 600;
 }
 
 .player,

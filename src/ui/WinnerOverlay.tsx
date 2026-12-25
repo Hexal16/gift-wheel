@@ -46,6 +46,7 @@ export function WinnerOverlay({ turn, playerIndex, dispatch }: Props) {
       <div className="winner-title">
         <h2>{player.name}</h2>
         <p>{isSurprise ? !unwrapped && text.tapTheGift : instruction}</p>
+        <p className="left-after">{text.leftAfterThis(player.waiting.length - 1)}</p>
       </div>
       {isSurprise && !unwrapped && (
         <button
